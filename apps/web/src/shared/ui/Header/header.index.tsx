@@ -2,7 +2,7 @@ import { messages } from 'shared/lib/messages'
 
 import * as S from './header.styled'
 
-export function Header() {
+export function Header({ actions }: { actions?: React.ReactNode }) {
   return (
     <S.Wrapper>
       <S.Inner>
@@ -10,6 +10,7 @@ export function Header() {
         <S.Nav>
           <S.NavLink href='/'>{messages.nav.calculator}</S.NavLink>
           <S.NavLink href='/portfolio'>{messages.nav.portfolio}</S.NavLink>
+          {actions}
         </S.Nav>
       </S.Inner>
     </S.Wrapper>
