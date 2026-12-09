@@ -4,12 +4,14 @@ import { Pool } from 'pg'
 
 import { APP_CONFIG, type AppConfig } from 'global/config/app-config'
 
-import * as schema from './schema'
-
 export const DB = Symbol('DB')
 const POOL = Symbol('POOL')
 
-export type Database = NodePgDatabase<typeof schema>
+export type Database = NodePgDatabase
+
+export type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0]
+
+export type Executor = Database | Transaction
 
 @Global()
 @Module({
@@ -23,7 +25,7 @@ export type Database = NodePgDatabase<typeof schema>
     {
       provide: DB,
       inject: [POOL],
-      useFactory: (pool: Pool): Database => drizzle({ client: pool, schema }),
+      useFactory: (pool: Pool): Database => drizzle({ client: pool }),
     },
   ],
   exports: [DB],
