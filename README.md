@@ -112,3 +112,7 @@ pnpm format:check && pnpm lint && pnpm typecheck && pnpm test
 - For real data, set `QUOTE_SOURCE=kis`, `INSTRUMENT_SOURCE=kis`, `FX_SOURCE=koreaexim` and the keys in `apps/api/.env.local`. Instrument master files need no key; run `pnpm --filter @snowball/api instruments:sync` to load them right away.
 
 > Results are arithmetic on your inputs, not investment advice.
+
+## License
+
+[MIT](LICENSE)
