@@ -29,6 +29,13 @@
       "when": 1796818118817,
       "tag": "0003_add_email_password",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796819045270,
+      "tag": "0004_create_holding",
+      "breakpoints": true
     }
   ]
 }

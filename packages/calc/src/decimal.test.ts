@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { compare, isDecimalString, scaleOf, toBig, toFixed } from './decimal.js'
+import { compare, isDecimalString, scaleOf, toBig, toFixed, trimDecimal } from './decimal.js'
 
 describe('decimal', () => {
   it('숫자와 점 하나만 받는다', () => {
@@ -35,5 +35,13 @@ describe('decimal', () => {
 
   it('크기를 비교한다', () => {
     expect(compare('10', '9.99')).toBe(1)
+  })
+
+  it('DB numeric 값의 끝자리 0을 정리한다', () => {
+    expect(trimDecimal('195.0000')).toBe('195')
+    expect(trimDecimal('0.500000')).toBe('0.5')
+    expect(trimDecimal('72500.10')).toBe('72500.1')
+    expect(trimDecimal('100')).toBe('100')
+    expect(trimDecimal('0.000000')).toBe('0')
   })
 })

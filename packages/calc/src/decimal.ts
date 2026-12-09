@@ -25,6 +25,9 @@ export const isSignedDecimalString = (value: unknown): value is DecimalString =>
 
 export const scaleOf = (value: DecimalString) => value.split('.')[1]?.length ?? 0
 
+export const trimDecimal = (value: DecimalString) =>
+  value.includes('.') ? value.replace(/\.?0+$/, '') : value
+
 export const toBig = (value: DecimalString) => new BigDecimal(value)
 
 export const ZERO = toBig('0')
