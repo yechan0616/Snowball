@@ -1,5 +1,9 @@
-import { StatusMessage } from 'shared/ui/StatusMessage/status-message.index'
+import { parseCalculatorParams } from 'features/calculator'
 
-export default function CalculatorPage() {
-  return <StatusMessage message='계산기를 준비하고 있어요.' />
+import { CalculatorScreen } from './calculator-screen'
+
+export default async function CalculatorPage({ searchParams }: PageProps<'/'>) {
+  const initial = parseCalculatorParams(await searchParams)
+
+  return <CalculatorScreen initial={initial} />
 }
