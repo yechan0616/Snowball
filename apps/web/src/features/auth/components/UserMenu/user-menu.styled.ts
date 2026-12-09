@@ -4,14 +4,13 @@ import styled from '@emotion/styled'
 import Link from 'next/link'
 
 export const Item = styled(Link)(({ theme }) => ({
-  fontSize: theme.font.size.sm,
-  fontWeight: theme.font.weight.medium,
-  color: theme.color.text.primary,
-  textDecoration: 'none',
   maxWidth: 120,
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
+  color: theme.color.text.tertiary,
+  transition: 'color 0.2s',
+  '&:hover': { color: theme.color.text.primary },
 }))
 
 export const Placeholder = styled.span(({ theme }) => ({

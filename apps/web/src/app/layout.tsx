@@ -6,13 +6,17 @@ import { env } from 'shared/lib/env'
 import { messages } from 'shared/lib/messages'
 import { EmotionRegistry } from 'shared/styles/emotion-registry'
 import { GlobalStyles } from 'shared/styles/global-styles'
+import { MotionProvider } from 'shared/styles/motion-provider'
 import { Container } from 'shared/ui/Container/container.index'
 import { Footer } from 'shared/ui/Footer/footer.index'
 import { Header } from 'shared/ui/Header/header.index'
 
 import { Providers } from './providers'
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
+
+const NO_SCRIPT_REVEAL =
+  '[style*="opacity:0"]{opacity:1!important;transform:none!important;filter:none!important}'
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.siteUrl),
@@ -24,7 +28,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#17191d' },
+    { media: '(prefers-color-scheme: dark)', color: '#0e0e10' },
   ],
 }
 
@@ -32,13 +36,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang='ko' className={inter.variable}>
       <body>
+        <noscript>
+          <style>{NO_SCRIPT_REVEAL}</style>
+        </noscript>
         <EmotionRegistry>
           <GlobalStyles />
-          <Providers>
-            <Header actions={<UserMenu />} />
-            <Container>{children}</Container>
-            <Footer />
-          </Providers>
+          <MotionProvider>
+            <Providers>
+              <Header actions={<UserMenu />} />
+              <Container>{children}</Container>
+              <Footer />
+            </Providers>
+          </MotionProvider>
         </EmotionRegistry>
       </body>
     </html>

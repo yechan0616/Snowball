@@ -7,12 +7,10 @@ export const Box = styled.div<{ $isInvalid: boolean }>(({ theme, $isInvalid }) =
   alignItems: 'center',
   gap: theme.space[2],
   height: theme.size.control,
-  padding: `0 ${theme.space[4]}px`,
-  borderRadius: theme.radius.sm,
-  border: `1px solid ${$isInvalid ? theme.color.status.warning : theme.color.border.strong}`,
-  background: theme.color.bg.surface,
+  borderBottom: `1px solid ${$isInvalid ? theme.color.status.warning : theme.color.border.strong}`,
+  transition: 'border-color 0.2s',
   '&:focus-within': {
-    borderColor: $isInvalid ? theme.color.status.warning : theme.color.focus.ring,
+    borderColor: $isInvalid ? theme.color.status.warning : theme.color.border.focus,
   },
 }))
 
@@ -20,13 +18,13 @@ export const Input = styled.input(({ theme }) => ({
   flex: 1,
   minWidth: 0,
   height: '100%',
+  padding: 0,
   border: 0,
   outline: 'none',
   background: 'transparent',
   fontSize: theme.font.size.md,
   fontVariantNumeric: 'tabular-nums',
-  textAlign: 'right',
-  '&::placeholder': { color: theme.color.text.tertiary },
+  '&::placeholder': { color: theme.color.border.strong },
 }))
 
 export const Unit = styled.span(({ theme }) => ({

@@ -2,82 +2,81 @@
 
 import styled from '@emotion/styled'
 
-type Trend = 'up' | 'down' | 'flat'
+import type { Trend } from '@snowball/calc'
+
+export const Groups = styled.div(({ theme }) => ({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: theme.space[8],
+}))
 
 export const Group = styled.section(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
-  gap: theme.space[2],
+  gap: theme.space[1],
 }))
 
 export const GroupTitle = styled.h2(({ theme }) => ({
   fontSize: theme.font.size.sm,
-  fontWeight: theme.font.weight.medium,
-  color: theme.color.text.secondary,
+  fontWeight: theme.font.weight.regular,
+  lineHeight: theme.font.lineHeight.label,
+  color: theme.color.text.tertiary,
 }))
 
-export const List = styled.ul(({ theme }) => ({
+export const List = styled.ul({
   margin: 0,
   padding: 0,
   listStyle: 'none',
-  borderRadius: theme.radius.md,
-  border: `1px solid ${theme.color.border.subtle}`,
-  background: theme.color.bg.surface,
-  overflow: 'hidden',
-}))
+})
 
 export const Row = styled.button(({ theme }) => ({
   display: 'flex',
   justifyContent: 'space-between',
-  gap: theme.space[3],
+  gap: theme.space[4],
   width: '100%',
-  padding: `${theme.space[3]}px ${theme.space[4]}px`,
+  padding: `${theme.space[3]}px 0`,
   border: 0,
-  borderTop: `1px solid ${theme.color.border.subtle}`,
   background: 'transparent',
   textAlign: 'left',
   cursor: 'pointer',
-  'li:first-of-type > &': { borderTop: 0 },
-  '&:hover': { background: theme.color.bg.subtle },
+  '&:hover span:first-of-type > span:first-of-type': { color: theme.color.text.tertiary },
 }))
 
-export const Left = styled.span(({ theme }) => ({
+export const Left = styled.span({
   display: 'flex',
   flexDirection: 'column',
-  gap: theme.space[1],
   minWidth: 0,
-}))
+})
 
 export const Name = styled.span(({ theme }) => ({
-  fontSize: theme.font.size.md,
-  fontWeight: theme.font.weight.medium,
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
+  textDecoration: 'underline',
+  textUnderlinePosition: 'from-font',
+  transition: 'color 0.2s',
+  color: theme.color.text.primary,
 }))
 
 export const Meta = styled.span(({ theme }) => ({
-  fontSize: theme.font.size.xs,
-  color: theme.color.text.tertiary,
+  fontSize: theme.font.size.sm,
+  color: theme.color.text.muted,
   fontVariantNumeric: 'tabular-nums',
 }))
 
-export const Right = styled.span(({ theme }) => ({
+export const Right = styled.span({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'flex-end',
-  gap: theme.space[1],
   flexShrink: 0,
   fontVariantNumeric: 'tabular-nums',
-}))
+})
 
 export const Profit = styled.span<{ $trend: Trend }>(({ theme, $trend }) => ({
-  fontSize: theme.font.size.md,
-  fontWeight: theme.font.weight.medium,
   color: $trend === 'flat' ? theme.color.text.primary : theme.color.trend[$trend],
 }))
 
 export const Small = styled.span<{ $trend?: Trend }>(({ theme, $trend = 'flat' }) => ({
-  fontSize: theme.font.size.xs,
+  fontSize: theme.font.size.sm,
   color: $trend === 'flat' ? theme.color.text.tertiary : theme.color.trend[$trend],
 }))

@@ -5,20 +5,20 @@ import styled from '@emotion/styled'
 export const Wrapper = styled.div(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
-  gap: theme.space[2],
+  gap: theme.space[1],
 }))
 
 export const Buttons = styled.div(({ theme }) => ({
-  display: 'grid',
-  gridTemplateColumns: '1fr 1fr',
-  gap: theme.space[2],
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: `0 ${theme.space[5]}px`,
 }))
 
 export const Status = styled.p(({ theme }) => ({
-  minHeight: theme.font.size.xs * theme.font.lineHeight.normal,
+  minHeight: theme.font.size.xs * theme.font.lineHeight.label,
   fontSize: theme.font.size.xs,
-  color: theme.color.text.secondary,
-  textAlign: 'center',
+  lineHeight: theme.font.lineHeight.label,
+  color: theme.color.text.tertiary,
 }))
 
 export const Offscreen = styled.div({

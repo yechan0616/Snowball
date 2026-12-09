@@ -27,18 +27,25 @@ const globalStyles = (theme: Theme) => css`
     padding: 0;
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     font-family: ${theme.font.family.sans};
     font-size: ${theme.font.size.md}px;
-    line-height: ${theme.font.lineHeight.normal};
+    line-height: ${theme.font.lineHeight.body};
     color: ${theme.color.text.primary};
     background: ${theme.color.bg.base};
     -webkit-font-smoothing: antialiased;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
     word-break: keep-all;
   }
 
   a {
     color: inherit;
+    text-decoration: none;
   }
 
   button,

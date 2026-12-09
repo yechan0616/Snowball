@@ -1,4 +1,5 @@
 import { colorVars } from './css-vars'
+import { animation } from './tokens/animation'
 import { breakpoint, radius, size, space, zIndex } from './tokens/layout'
 import { font } from './tokens/typography'
 
@@ -16,6 +17,7 @@ export const theme = {
   breakpoint,
   zIndex,
   mq,
+  animation,
 }
 
 export type AppTheme = typeof theme

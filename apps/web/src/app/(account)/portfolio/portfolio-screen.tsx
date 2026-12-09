@@ -19,6 +19,7 @@ import {
 import { InstrumentSearch } from 'features/market'
 import { messages } from 'shared/lib/messages'
 import { Button } from 'shared/ui/Button/button.index'
+import { FadeIn } from 'shared/ui/FadeIn/fade-in.index'
 import { Field } from 'shared/ui/Field/field.index'
 import { PageHeader } from 'shared/ui/PageHeader/page-header.index'
 import { StatusMessage } from 'shared/ui/StatusMessage/status-message.index'
@@ -68,28 +69,36 @@ export function PortfolioScreen() {
 
   return (
     <Stack>
-      <PageHeader
-        title={m.title}
-        action={
-          <Button variant='primary' size='sm' onClick={openAdd}>
-            {m.add}
-          </Button>
-        }
-      />
+      <FadeIn>
+        <PageHeader
+          title={m.title}
+          action={
+            <Button variant='primary' size='sm' onClick={openAdd}>
+              {m.add}
+            </Button>
+          }
+        />
+      </FadeIn>
       {items.length === 0 ? (
-        <StatusMessage message={m.empty}>
-          <p>{m.emptyHint}</p>
-        </StatusMessage>
+        <FadeIn index={1}>
+          <StatusMessage message={m.empty}>
+            <p>{m.emptyHint}</p>
+          </StatusMessage>
+        </FadeIn>
       ) : (
         <>
-          <HoldingTotals summary={summary.data} />
-          <HoldingList
-            items={items}
-            onSelect={(item) => {
-              form.reset()
-              setDialog({ mode: 'edit', item })
-            }}
-          />
+          <FadeIn index={1}>
+            <HoldingTotals summary={summary.data} />
+          </FadeIn>
+          <FadeIn index={2}>
+            <HoldingList
+              items={items}
+              onSelect={(item) => {
+                form.reset()
+                setDialog({ mode: 'edit', item })
+              }}
+            />
+          </FadeIn>
         </>
       )}
 
