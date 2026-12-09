@@ -5,8 +5,8 @@ import styled from '@emotion/styled'
 export const Fields = styled.div(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
-  gap: theme.space[4],
-  marginTop: theme.space[4],
+  gap: theme.space[6],
+  marginTop: theme.space[6],
   color: theme.color.text.primary,
 }))
 

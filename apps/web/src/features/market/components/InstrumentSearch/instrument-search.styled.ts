@@ -7,14 +7,16 @@ export const Wrapper = styled.div({ position: 'relative' })
 export const Input = styled.input(({ theme }) => ({
   width: '100%',
   height: theme.size.control,
-  padding: `0 ${theme.space[4]}px`,
-  borderRadius: theme.radius.sm,
-  border: `1px solid ${theme.color.border.strong}`,
-  background: theme.color.bg.surface,
+  padding: 0,
+  border: 0,
+  borderBottom: `1px solid ${theme.color.border.strong}`,
+  borderRadius: 0,
+  background: 'transparent',
   fontSize: theme.font.size.md,
   outline: 'none',
-  '&:focus': { borderColor: theme.color.focus.ring },
-  '&::placeholder': { color: theme.color.text.tertiary },
+  transition: 'border-color 0.2s',
+  '&:focus': { borderColor: theme.color.border.focus },
+  '&::placeholder': { color: theme.color.border.strong },
 }))
 
 export const List = styled.ul(({ theme }) => ({
@@ -31,7 +33,7 @@ export const List = styled.ul(({ theme }) => ({
   borderRadius: theme.radius.md,
   border: `1px solid ${theme.color.border.subtle}`,
   background: theme.color.bg.elevated,
-  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)',
+  boxShadow: '0 16px 40px rgba(0, 0, 0, 0.08)',
 }))
 
 export const Option = styled.li<{ $isActive: boolean }>(({ theme, $isActive }) => ({
@@ -72,10 +74,7 @@ export const Selected = styled.div(({ theme }) => ({
   justifyContent: 'space-between',
   gap: theme.space[3],
   minHeight: theme.size.control,
-  padding: `0 ${theme.space[2]}px 0 ${theme.space[4]}px`,
-  borderRadius: theme.radius.sm,
-  border: `1px solid ${theme.color.border.strong}`,
-  background: theme.color.bg.surface,
+  borderBottom: `1px solid ${theme.color.border.subtle}`,
 }))
 
 export const SelectedText = styled.span(({ theme }) => ({

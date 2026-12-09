@@ -2,36 +2,39 @@
 
 import styled from '@emotion/styled'
 
-type Trend = 'up' | 'down' | 'flat'
+import type { Trend } from '@snowball/calc'
 
 export const Wrapper = styled.section(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
-  gap: theme.space[4],
-  padding: theme.space[5],
-  borderRadius: theme.radius.md,
-  border: `1px solid ${theme.color.border.subtle}`,
-  background: theme.color.bg.surface,
+  gap: theme.space[6],
+}))
+
+export const Total = styled.div(({ theme }) => ({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: theme.space[1],
 }))
 
 export const Label = styled.span(({ theme }) => ({
   fontSize: theme.font.size.sm,
-  color: theme.color.text.secondary,
+  lineHeight: theme.font.lineHeight.label,
+  color: theme.color.text.tertiary,
 }))
 
 export const Value = styled.div(({ theme }) => ({
-  fontSize: theme.font.size.xl,
-  fontWeight: theme.font.weight.semibold,
+  fontSize: theme.font.size['2xl'],
+  fontWeight: theme.font.weight.medium,
   fontVariantNumeric: 'tabular-nums',
   lineHeight: theme.font.lineHeight.tight,
+  letterSpacing: '-0.02em',
   overflowWrap: 'anywhere',
 }))
 
 export const Change = styled.div<{ $trend: Trend }>(({ theme, $trend }) => ({
   display: 'flex',
   gap: theme.space[2],
-  fontSize: theme.font.size.md,
-  fontWeight: theme.font.weight.medium,
+  marginTop: theme.space[1],
   fontVariantNumeric: 'tabular-nums',
   color: $trend === 'flat' ? theme.color.text.primary : theme.color.trend[$trend],
 }))
@@ -40,20 +43,16 @@ export const Markets = styled.dl(({ theme }) => ({
   display: 'grid',
   gridTemplateColumns: '1fr 1fr',
   gap: theme.space[4],
-  paddingTop: theme.space[4],
-  borderTop: `1px solid ${theme.color.border.subtle}`,
 }))
 
-export const Market = styled.div(({ theme }) => ({
+export const Market = styled.div({
   display: 'flex',
   flexDirection: 'column',
-  gap: theme.space[1],
-}))
+})
 
-export const MarketValue = styled.dd(({ theme }) => ({
-  fontSize: theme.font.size.md,
+export const MarketValue = styled.dd({
   fontVariantNumeric: 'tabular-nums',
-}))
+})
 
 export const MarketChange = styled.dd<{ $trend: Trend }>(({ theme, $trend }) => ({
   fontSize: theme.font.size.sm,
@@ -64,8 +63,8 @@ export const MarketChange = styled.dd<{ $trend: Trend }>(({ theme, $trend }) => 
 export const Notes = styled.div(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
-  gap: theme.space[1],
   fontSize: theme.font.size.xs,
+  lineHeight: theme.font.lineHeight.label,
   color: theme.color.text.tertiary,
 }))
 

@@ -5,9 +5,9 @@ import styled from '@emotion/styled'
 export const Wrapper = styled.div(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
-  alignItems: 'center',
-  gap: theme.space[4],
-  padding: `${theme.space[12]}px ${theme.space[4]}px`,
-  textAlign: 'center',
+  alignItems: 'flex-start',
+  gap: theme.space[2],
+  fontSize: theme.font.size.sm,
+  lineHeight: theme.font.lineHeight.label,
   color: theme.color.text.secondary,
 }))

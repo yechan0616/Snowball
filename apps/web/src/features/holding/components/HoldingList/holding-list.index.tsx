@@ -65,7 +65,7 @@ function HoldingRow({ item, onSelect }: { item: HoldingItem; onSelect: () => voi
 
 export function HoldingList({ items, onSelect }: HoldingListProps) {
   return (
-    <>
+    <S.Groups>
       {MARKETS.map((market) => {
         const group = items.filter((item) => item.holding.market === market)
         if (group.length === 0) return null
@@ -80,6 +80,6 @@ export function HoldingList({ items, onSelect }: HoldingListProps) {
           </S.Group>
         )
       })}
-    </>
+    </S.Groups>
   )
 }

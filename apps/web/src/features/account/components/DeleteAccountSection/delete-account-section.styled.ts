@@ -7,13 +7,13 @@ export const Section = styled.section(({ theme }) => ({
   flexDirection: 'column',
   alignItems: 'flex-start',
   gap: theme.space[3],
-  paddingTop: theme.space[6],
-  borderTop: `1px solid ${theme.color.border.subtle}`,
 }))
 
 export const Title = styled.h2(({ theme }) => ({
-  fontSize: theme.font.size.md,
-  fontWeight: theme.font.weight.semibold,
+  fontSize: theme.font.size.sm,
+  fontWeight: theme.font.weight.regular,
+  lineHeight: theme.font.lineHeight.label,
+  color: theme.color.text.tertiary,
 }))
 
 export const Description = styled.p(({ theme }) => ({

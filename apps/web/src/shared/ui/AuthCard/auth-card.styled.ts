@@ -5,23 +5,21 @@ import styled from '@emotion/styled'
 export const Card = styled.section(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
-  gap: theme.space[5],
-  width: '100%',
-  maxWidth: theme.size.form,
-  margin: `${theme.space[8]}px auto`,
-  padding: theme.space[6],
-  borderRadius: theme.radius.md,
-  border: `1px solid ${theme.color.border.subtle}`,
-  background: theme.color.bg.surface,
+  gap: theme.space[10],
+}))
+
+export const Intro = styled.header(({ theme }) => ({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: theme.space[4],
 }))
 
 export const Title = styled.h1(({ theme }) => ({
-  fontSize: theme.font.size.lg,
-  fontWeight: theme.font.weight.semibold,
+  fontSize: theme.font.size.md,
+  fontWeight: theme.font.weight.medium,
 }))
 
 export const Description = styled.p(({ theme }) => ({
-  fontSize: theme.font.size.sm,
   color: theme.color.text.secondary,
 }))
 
@@ -33,5 +31,5 @@ export const Error = styled.p(({ theme }) => ({
 export const Body = styled.div(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
-  gap: theme.space[3],
+  gap: theme.space[10],
 }))

@@ -30,15 +30,17 @@ export function HoldingTotals({ summary }: { summary: HoldingSummary }) {
 
   return (
     <S.Wrapper aria-label={m.totals.value}>
-      <S.Label>{m.totals.value}</S.Label>
-      {totals.all ? (
-        <>
-          <S.Value>{formatMoney(totals.all.value, 'KRW')}</S.Value>
-          <ChangeLine totals={totals.all} currency='KRW' />
-        </>
-      ) : (
-        <S.Value>-</S.Value>
-      )}
+      <S.Total>
+        <S.Label>{m.totals.value}</S.Label>
+        {totals.all ? (
+          <>
+            <S.Value>{formatMoney(totals.all.value, 'KRW')}</S.Value>
+            <ChangeLine totals={totals.all} currency='KRW' />
+          </>
+        ) : (
+          <S.Value>-</S.Value>
+        )}
+      </S.Total>
       <S.Markets>
         <S.Market>
           <S.Label as='dt'>{m.market.KR}</S.Label>
