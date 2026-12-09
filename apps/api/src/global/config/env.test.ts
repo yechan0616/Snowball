@@ -50,8 +50,9 @@ describe('loadConfig', () => {
     expect(loadConfig({ ...base, NODE_ENV: 'test' }).auth.passwordCost).toBe('test')
   })
 
-  it('KIS 소스는 키가 필요하다', () => {
+  it('KIS 시세는 키가 필요하고, 종목 마스터 파일은 키 없이 받는다', () => {
     expect(() => loadConfig({ ...base, QUOTE_SOURCE: 'kis' })).toThrow(/KIS_APP_KEY/)
+    expect(loadConfig({ ...base, INSTRUMENT_SOURCE: 'kis' }).sources.instrument).toBe('kis')
   })
 
   it('프록시 hop 수를 숫자로 읽는다', () => {

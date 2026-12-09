@@ -40,6 +40,7 @@ export const envSchema = z
     FX_SOURCE: z.enum(['koreaexim', 'fake']).default('fake'),
     KIS_APP_KEY: optionalSecret,
     KIS_APP_SECRET: optionalSecret,
+    KIS_RATE_LIMIT_PER_SECOND: z.coerce.number().positive().default(10),
     KOREAEXIM_AUTH_KEY: optionalSecret,
     QUOTE_TTL: duration.default(10_000),
     FX_TTL: duration.default(600_000),
@@ -47,10 +48,8 @@ export const envSchema = z
   .superRefine((env, ctx) => {
     const fail = (path: string, message: string) =>
       ctx.addIssue({ code: 'custom', path: [path], message })
-    const usesKis = env.QUOTE_SOURCE === 'kis' || env.INSTRUMENT_SOURCE === 'kis'
-
-    if (usesKis && !(env.KIS_APP_KEY && env.KIS_APP_SECRET)) {
-      fail('KIS_APP_KEY', 'KIS_APP_KEY and KIS_APP_SECRET are required for kis sources')
+    if (env.QUOTE_SOURCE === 'kis' && !(env.KIS_APP_KEY && env.KIS_APP_SECRET)) {
+      fail('KIS_APP_KEY', 'KIS_APP_KEY and KIS_APP_SECRET are required when QUOTE_SOURCE=kis')
     }
     if (env.FX_SOURCE === 'koreaexim' && !env.KOREAEXIM_AUTH_KEY) {
       fail('KOREAEXIM_AUTH_KEY', 'required when FX_SOURCE=koreaexim')
