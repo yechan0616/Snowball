@@ -8,6 +8,22 @@ export const calculatorMessages = {
     avgPrice: '평단가',
     quantity: '보유 수량',
     price: '현재가 / 희망가',
+    currentPrice: '현재가',
+    hopePrice: '희망가',
+  },
+  useQuotePrice: '현재가로 되돌리기',
+  slider: {
+    label: '희망가 조절',
+    hint: (reference: string) => `${reference} 기준 −50% ~ +100%`,
+  },
+  target: {
+    open: '목표 평가금으로 필요 주가 계산',
+    close: '닫기',
+    label: '목표 평가금',
+    required: '필요 주가',
+    rise: (percent: string) => `지금보다 ${percent} 올라야 해요.`,
+    reached: '이미 목표를 넘었어요.',
+    needQuantity: '보유 수량을 넣으면 필요 주가를 계산해요.',
   },
   placeholder: {
     US: { avgPrice: '195.00', price: '202.00' },

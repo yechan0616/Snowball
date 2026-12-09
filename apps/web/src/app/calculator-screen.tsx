@@ -3,39 +3,72 @@
 import { useState } from 'react'
 
 import { evaluate, type Currency, type Market } from '@snowball/calc'
-import { marketPriceIssues } from '@snowball/contracts'
+import { marketPriceIssues, type Instrument } from '@snowball/contracts'
 
 import {
   CalculatorForm,
   CalculatorLayout,
+  PriceSlider,
   ResultPanel,
+  TargetField,
   calculatorMessages,
   fxRateIssues,
   issueMessage,
   quantityIssues,
   storeCurrency,
+  targetValueIssues,
   useStoredCurrency,
   useUrlSync,
-  type CalculatorFields,
   type CalculatorInput,
 } from 'features/calculator'
 import { FxField, useRefreshUsdKrw, useUsdKrw } from 'features/fx'
+import { InstrumentSearch, QuoteLine, marketMessages, useQuote } from 'features/market'
+import { Button } from 'shared/ui/Button/button.index'
+import { Field } from 'shared/ui/Field/field.index'
 
-type Draft = CalculatorFields & { fxRate: string | null }
+type Draft = {
+  instrument: Instrument | null
+  avgPrice: string
+  quantity: string
+  price: string | null
+  fxRate: string | null
+  targetValue: string
+}
 
-const EMPTY_DRAFT: Draft = { avgPrice: '', quantity: '', price: '', fxRate: null }
+const EMPTY_DRAFT: Draft = {
+  instrument: null,
+  avgPrice: '',
+  quantity: '',
+  price: null,
+  fxRate: null,
+  targetValue: '',
+}
+
 const validOrEmpty = (value: string, issues: string[]) => (issues.length === 0 ? value : '')
 
-export function CalculatorScreen({ initial }: { initial: CalculatorInput }) {
+function priceLabelOf(hasQuote: boolean, isCurrentPrice: boolean) {
+  if (!hasQuote) return undefined
+  if (isCurrentPrice) return calculatorMessages.field.currentPrice
+  return calculatorMessages.field.hopePrice
+}
+
+type CalculatorScreenProps = {
+  initial: CalculatorInput
+  initialInstrument: Instrument | null
+}
+
+export function CalculatorScreen({ initial, initialInstrument }: CalculatorScreenProps) {
   const [market, setMarket] = useState<Market>(initial.market)
   const [drafts, setDrafts] = useState<Record<Market, Draft>>(() => ({
     US: EMPTY_DRAFT,
     KR: EMPTY_DRAFT,
     [initial.market]: {
+      instrument: initialInstrument,
       avgPrice: initial.avgPrice,
       quantity: initial.quantity,
-      price: initial.price,
+      price: initial.price || null,
       fxRate: initial.fxRate,
+      targetValue: initial.targetValue,
     },
   }))
   const [chosenCurrency, setChosenCurrency] = useState<Currency | null>(initial.currency)
@@ -43,40 +76,52 @@ export function CalculatorScreen({ initial }: { initial: CalculatorInput }) {
   const currency = chosenCurrency ?? storedCurrency ?? 'KRW'
 
   const isUs = market === 'US'
+  const draft = drafts[market]
   const fx = useUsdKrw(isUs)
   const refresh = useRefreshUsdKrw()
-  const draft = drafts[market]
+  const quote = useQuote(market, draft.instrument?.symbol ?? null)
+
+  const price = draft.price ?? quote.data?.price ?? ''
+  const isCurrentPrice = Boolean(quote.data && price === quote.data.price)
+  const displayCurrency: Currency = isUs ? currency : 'KRW'
+  const priceLabel = priceLabelOf(Boolean(quote.data), isCurrentPrice)
 
   const issues = {
     avgPrice: marketPriceIssues(market, 'avgPrice', draft.avgPrice),
     quantity: quantityIssues(draft.quantity),
-    price: marketPriceIssues(market, 'price', draft.price),
+    price: marketPriceIssues(market, 'price', price),
+    target: targetValueIssues(draft.targetValue, displayCurrency),
   }
   const fxIssues = draft.fxRate === null ? [] : fxRateIssues(draft.fxRate)
   const fxRate =
     draft.fxRate === null ? (fx.data?.rate ?? null) : validOrEmpty(draft.fxRate, fxIssues)
-
-  const evaluation = evaluate({
-    market,
+  const valid = {
     avgPrice: validOrEmpty(draft.avgPrice, issues.avgPrice),
     quantity: validOrEmpty(draft.quantity, issues.quantity),
-    price: validOrEmpty(draft.price, issues.price),
-    fxRate: isUs ? fxRate : null,
-  })
+    price: validOrEmpty(price, issues.price),
+  }
+
+  const evaluation = evaluate({ market, ...valid, fxRate: isUs ? fxRate : null })
+  const sliderReference = quote.data?.price ?? (valid.avgPrice || null)
 
   useUrlSync({
     market,
-    symbol: market === initial.market ? initial.symbol : null,
+    symbol: draft.instrument?.symbol ?? null,
     avgPrice: draft.avgPrice,
     quantity: draft.quantity,
-    price: draft.price,
+    price,
     fxRate: draft.fxRate,
-    targetValue: market === initial.market ? initial.targetValue : '',
+    targetValue: draft.targetValue,
     currency: isUs ? (chosenCurrency ?? storedCurrency) : null,
   })
 
   const updateDraft = (patch: Partial<Draft>) =>
     setDrafts((current) => ({ ...current, [market]: { ...current[market], ...patch } }))
+
+  const handleInstrumentSelect = (instrument: Instrument | null) => {
+    if (instrument) updateDraft({ instrument, price: draft.price || null })
+    else updateDraft({ instrument: null, price: price || null })
+  }
 
   const handleCurrencyChange = (next: Currency) => {
     setChosenCurrency(next)
@@ -93,15 +138,57 @@ export function CalculatorScreen({ initial }: { initial: CalculatorInput }) {
       form={
         <CalculatorForm
           market={market}
-          values={draft}
+          values={{ avgPrice: draft.avgPrice, quantity: draft.quantity, price }}
           errors={{
             avgPrice: issueMessage(draft.avgPrice, issues.avgPrice),
             quantity: issueMessage(draft.quantity, issues.quantity),
-            price: issueMessage(draft.price, issues.price),
+            price: issueMessage(price, issues.price),
           }}
           onMarketChange={setMarket}
           onChange={(field, value) => updateDraft({ [field]: value })}
           onReset={() => updateDraft(EMPTY_DRAFT)}
+          instrumentField={
+            <Field
+              id='instrument'
+              label={marketMessages.search.label}
+              aside={marketMessages.search.optional}
+              hint={
+                draft.instrument && (
+                  <QuoteLine
+                    quote={quote.data}
+                    isLoading={quote.isPending}
+                    isError={quote.isError}
+                  />
+                )
+              }
+            >
+              <InstrumentSearch
+                id='instrument'
+                market={market}
+                selected={draft.instrument}
+                onSelect={handleInstrumentSelect}
+              />
+            </Field>
+          }
+          priceLabel={priceLabel}
+          priceAside={
+            quote.data &&
+            !isCurrentPrice && (
+              <Button variant='ghost' size='sm' onClick={() => updateDraft({ price: null })}>
+                {calculatorMessages.useQuotePrice}
+              </Button>
+            )
+          }
+          priceExtra={
+            sliderReference && (
+              <PriceSlider
+                market={market}
+                reference={sliderReference}
+                price={valid.price}
+                onChange={(next) => updateDraft({ price: next })}
+              />
+            )
+          }
           fxField={
             isUs && (
               <FxField
@@ -118,12 +205,25 @@ export function CalculatorScreen({ initial }: { initial: CalculatorInput }) {
               />
             )
           }
+          targetField={
+            <TargetField
+              key={market}
+              market={market}
+              currency={displayCurrency}
+              quantity={valid.quantity}
+              price={valid.price}
+              fxRate={isUs ? fxRate : null}
+              value={draft.targetValue}
+              error={issueMessage(draft.targetValue, issues.target)}
+              onChange={(value) => updateDraft({ targetValue: value })}
+            />
+          }
         />
       }
       result={
         <ResultPanel
           evaluation={evaluation}
-          currency={isUs ? currency : 'KRW'}
+          currency={displayCurrency}
           canSwitchCurrency={isUs}
           hasKrw={Boolean(evaluation?.krw)}
           onCurrencyChange={handleCurrencyChange}

@@ -26,7 +26,7 @@ export const Aside = styled.div(({ theme }) => ({
   color: theme.color.text.tertiary,
 }))
 
-export const Message = styled.p<{ $tone: 'hint' | 'error' }>(({ theme, $tone }) => ({
+export const Message = styled.div<{ $tone: 'hint' | 'error' }>(({ theme, $tone }) => ({
   fontSize: theme.font.size.xs,
   color: $tone === 'error' ? theme.color.status.warning : theme.color.text.tertiary,
 }))
