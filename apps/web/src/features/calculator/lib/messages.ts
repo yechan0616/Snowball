@@ -46,6 +46,24 @@ export const calculatorMessages = {
     string
   >,
   reset: '초기화',
+  share: {
+    link: '링크 공유',
+    copied: '링크를 복사했어요.',
+    copyFailed: '링크를 복사하지 못했어요. 주소창의 주소를 복사해 주세요.',
+    title: (symbol: string | null) => (symbol ? `${symbol} 수익률 계산` : '주식 수익률 계산'),
+    save: '이미지 저장',
+    saving: '만드는 중',
+    saved: '이미지를 저장했어요.',
+    saveFailed: '이미지를 만들지 못했어요.',
+  },
+  card: {
+    noSymbol: '종목 미지정',
+    avgToPrice: '평단가 → 가격',
+    quantity: '수량',
+    fxRate: '환율',
+    madeAt: (date: string) => `${date} 계산`,
+    disclaimer: '입력한 값으로 계산한 결과이며 투자 권유가 아니에요.',
+  },
   issue: {
     too_big: '너무 큰 값이에요.',
     too_small: '0보다 큰 값을 넣어 주세요.',
