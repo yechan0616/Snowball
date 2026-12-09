@@ -31,6 +31,7 @@ export const Brand = styled(Link)(({ theme }) => ({
 
 export const Nav = styled.nav(({ theme }) => ({
   display: 'flex',
+  alignItems: 'center',
   gap: theme.space[4],
 }))
 

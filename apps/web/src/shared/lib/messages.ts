@@ -8,6 +8,8 @@ export const messages = {
     original: '원본: StockYield',
   },
   notFound: '페이지를 찾을 수 없어요.',
+  loading: '불러오는 중이에요.',
+  portfolioComing: '보유 종목 화면을 준비하고 있어요.',
   error: '문제가 생겼어요. 잠시 뒤에 다시 시도해 주세요.',
   retry: '다시 시도',
   home: '계산기로 가기',

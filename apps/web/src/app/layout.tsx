@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
 
+import { UserMenu } from 'features/auth'
 import { env } from 'shared/lib/env'
 import { messages } from 'shared/lib/messages'
 import { EmotionRegistry } from 'shared/styles/emotion-registry'
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <EmotionRegistry>
           <GlobalStyles />
           <Providers>
-            <Header />
+            <Header actions={<UserMenu />} />
             <Container>{children}</Container>
             <Footer />
           </Providers>
