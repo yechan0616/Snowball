@@ -1,3 +1,5 @@
+export { zodIssuesToFieldIssues } from 'shared/lib/zod-issues'
+
 import { authMessages } from './messages'
 
 type Issue = { field: string; reason: string }
@@ -25,13 +27,4 @@ export function toFieldErrors(issues: Issue[]): FieldErrors {
     errors[name] = messages[reason] ?? FALLBACK[name]
   }
   return errors
-}
-
-export function zodIssuesToFieldIssues(
-  issues: readonly { path: readonly PropertyKey[]; code: string; message: string }[],
-) {
-  return issues.map((issue) => ({
-    field: issue.path.map(String).join('.'),
-    reason: issue.code === 'custom' ? issue.message : issue.code,
-  }))
 }
