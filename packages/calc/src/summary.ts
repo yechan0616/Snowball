@@ -16,6 +16,20 @@ export type Totals = {
   profitRate: DecimalString | null
 }
 
+export type Summary = {
+  KR: {
+    cost: DecimalString
+    value: DecimalString
+    profit: DecimalString
+    profitRate: DecimalString | null
+    count: number
+    missing: number
+  }
+  US: { usd: Totals; krw: Totals | null; count: number; missing: number }
+  all: Totals | null
+  missing: number
+}
+
 type Sum = { cost: Decimal; value: Decimal; profit: Decimal }
 
 const EMPTY: Sum = { cost: ZERO, value: ZERO, profit: ZERO }
@@ -51,7 +65,7 @@ function sumMarket(items: Position[], market: Market): MarketSum {
     )
 }
 
-export function summarize(items: Position[], fxRate?: DecimalString | null) {
+export function summarize(items: Position[], fxRate?: DecimalString | null): Summary {
   const kr = sumMarket(items, 'KR')
   const us = sumMarket(items, 'US')
   const hasFx = isDecimalString(fxRate)
