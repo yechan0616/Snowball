@@ -14,7 +14,7 @@ import { MarketError } from './market.errors'
 import { MarketRepository } from './market.repository'
 import type { InstrumentRow } from './market.schema'
 
-const STALE_LIMIT_MS = 10 * 60 * 1000
+const STALE_GRACE_MS = 10 * 60 * 1000
 
 export const toInstrumentResponse = (row: InstrumentRow): Instrument => ({
   market: row.market,
@@ -56,7 +56,7 @@ export class MarketService {
       const quote = await this.quotes.getOrLoad(key, () => this.quoteSource.getQuote(row))
       return this.toQuoteResponse(row, quote, false)
     } catch (error) {
-      const stale = this.quotes.getStale(key, STALE_LIMIT_MS)
+      const stale = this.quotes.getStale(key, STALE_GRACE_MS)
       this.logger.warn(`Quote source failed for ${key}: ${String(error)}`)
       if (!stale) throw new BusinessException(MarketError.QUOTE_UNAVAILABLE)
       return this.toQuoteResponse(row, stale, true)

@@ -63,16 +63,27 @@ describe('TtlCache', () => {
     expect(await cache.getOrLoad('US:AAPL', load)).toBe('202')
   })
 
-  it('TTL이 지난 값도 허용 시간 안이면 stale로 꺼낼 수 있다', async () => {
+  it('TTL이 지난 뒤 허용 시간 안이면 stale로 꺼낼 수 있다', async () => {
     const clock = new FixedClock()
     const cache = new TtlCache<string, string>(clock, TTL)
     await cache.getOrLoad('US:AAPL', async () => '202')
 
-    clock.advance(TTL * 2)
+    clock.advance(TTL + 600_000 - 1)
 
     expect(cache.get('US:AAPL')).toBeUndefined()
     expect(cache.getStale('US:AAPL', 600_000)).toBe('202')
-    clock.advance(600_000)
+    clock.advance(1)
     expect(cache.getStale('US:AAPL', 600_000)).toBeUndefined()
+  })
+
+  it('reload는 TTL과 상관없이 다시 불러오고, 실패하면 이전 값을 남긴다', async () => {
+    const cache = new TtlCache<string, string>(new FixedClock(), TTL)
+    await cache.getOrLoad('USD/KRW', async () => '1380.50')
+
+    await expect(cache.reload('USD/KRW', () => Promise.reject(new Error('down')))).rejects.toThrow()
+    expect(cache.get('USD/KRW')).toBe('1380.50')
+
+    expect(await cache.reload('USD/KRW', async () => '1381.00')).toBe('1381.00')
+    expect(cache.get('USD/KRW')).toBe('1381.00')
   })
 })
