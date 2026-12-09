@@ -1,0 +1,28 @@
+[
+  {
+    "result": 1,
+    "cur_unit": "AED",
+    "ttb": "288.78",
+    "tts": "294.61",
+    "deal_bas_r": "291.7",
+    "bkpr": "291",
+    "yy_efee_r": "0",
+    "ten_dd_efee_r": "0",
+    "kftc_bkpr": "291",
+    "kftc_deal_bas_r": "291.7",
+    "cur_nm": "아랍에미리트 디르함"
+  },
+  {
+    "result": 1,
+    "cur_unit": "USD",
+    "ttb": "1,056.23",
+    "tts": "1,077.56",
+    "deal_bas_r": "1,066.9",
+    "bkpr": "1,066",
+    "yy_efee_r": "2.69465",
+    "ten_dd_efee_r": "0.07485",
+    "kftc_bkpr": "1,071",
+    "kftc_deal_bas_r": "1,071.4",
+    "cur_nm": "미국 달러"
+  }
+]
