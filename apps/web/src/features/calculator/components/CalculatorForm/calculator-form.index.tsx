@@ -25,7 +25,12 @@ type CalculatorFormProps = {
   onMarketChange: (market: Market) => void
   onChange: (field: FieldName, value: string) => void
   onReset: () => void
+  instrumentField?: React.ReactNode
+  priceLabel?: string
+  priceAside?: React.ReactNode
+  priceExtra?: React.ReactNode
   fxField?: React.ReactNode
+  targetField?: React.ReactNode
 }
 
 const MARKET_OPTIONS = [
@@ -40,13 +45,23 @@ export function CalculatorForm({
   onMarketChange,
   onChange,
   onReset,
+  instrumentField,
+  priceLabel,
+  priceAside,
+  priceExtra,
   fxField,
+  targetField,
 }: CalculatorFormProps) {
   const currency = currencyOf(market)
   const moneyUnit = currency === 'USD' ? { prefix: m.unit.USD } : { unit: m.unit.KRW }
 
   const priceInput = (field: 'avgPrice' | 'price') => (
-    <Field id={field} label={m.field[field]} error={errors[field]}>
+    <Field
+      id={field}
+      label={field === 'price' ? (priceLabel ?? m.field.price) : m.field.avgPrice}
+      aside={field === 'price' ? priceAside : undefined}
+      error={errors[field]}
+    >
       <DecimalInput
         id={field}
         value={values[field]}
@@ -69,6 +84,7 @@ export function CalculatorForm({
         onChange={onMarketChange}
       />
       <S.Fields>
+        {instrumentField}
         {priceInput('avgPrice')}
         <Field id='quantity' label={m.field.quantity} error={errors.quantity}>
           <DecimalInput
@@ -83,7 +99,9 @@ export function CalculatorForm({
           />
         </Field>
         {priceInput('price')}
+        {priceExtra}
         {fxField}
+        {targetField}
       </S.Fields>
       <S.Footer>
         <Button variant='ghost' size='sm' onClick={onReset}>
