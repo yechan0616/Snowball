@@ -1,0 +1,7 @@
+{
+  "extends": "@snowball/typescript-config/library.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["src", "vitest.config.ts"]
+}

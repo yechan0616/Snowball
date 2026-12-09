@@ -1,0 +1,44 @@
+{
+  "name": "@snowball/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "24.22.3",
+      "onFail": "download"
+    }
+  },
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@emotion/cache": "11.14.0",
+    "@emotion/react": "11.14.0",
+    "@emotion/styled": "11.14.1",
+    "@snowball/calc": "workspace:*",
+    "@snowball/contracts": "workspace:*",
+    "@snowball/theme": "workspace:*",
+    "@tanstack/react-query": "5.108.4",
+    "next": "~16.4.6",
+    "react": "~19.2.9",
+    "react-dom": "~19.2.9",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "@snowball/eslint-config": "workspace:*",
+    "@snowball/typescript-config": "workspace:*",
+    "@types/node": "24.19.4",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "eslint": "9.39.5",
+    "typescript": "~6.0.3",
+    "vitest": "4.1.12"
+  }
+}

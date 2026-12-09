@@ -1,0 +1,13 @@
+{
+  "extends": "@snowball/typescript-config/nest.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "paths": {
+      "domain/*": ["./src/domain/*"],
+      "global/*": ["./src/global/*"]
+    }
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"]
+}

@@ -1,0 +1,45 @@
+import { Test } from '@nestjs/testing'
+import type { NestExpressApplication } from '@nestjs/platform-express'
+import request from 'supertest'
+import { inject } from 'vitest'
+
+import { APP_CONFIG, loadConfig } from 'global/config/app-config'
+import { configureApp } from 'global/http/configure-app'
+import { Clock } from 'global/time/clock'
+
+import { AppModule } from '../src/app.module'
+import { MutableClock } from './support/mutable-clock'
+import { ProbeController } from './support/probe.controller'
+
+export const CSRF_TOKEN = 'test-csrf-token'
+
+export async function createTestApp() {
+  const config = loadConfig({
+    NODE_ENV: 'test',
+    DATABASE_URL: inject('databaseUrl'),
+    GOOGLE_ENABLED: 'false',
+  })
+  const clock = new MutableClock()
+
+  const moduleRef = await Test.createTestingModule({
+    imports: [AppModule],
+    controllers: [ProbeController],
+  })
+    .overrideProvider(APP_CONFIG)
+    .useValue(config)
+    .overrideProvider(Clock)
+    .useValue(clock)
+    .compile()
+
+  const app = moduleRef.createNestApplication<NestExpressApplication>({ logger: false })
+  configureApp(app, config)
+  await app.init()
+
+  const http = () => request(app.getHttpServer())
+  const withCsrf = <T extends request.Test>(test: T) =>
+    test.set('Cookie', `XSRF-TOKEN=${CSRF_TOKEN}`).set('X-XSRF-TOKEN', CSRF_TOKEN)
+
+  return { app, clock, http, withCsrf }
+}
+
+export type TestApp = Awaited<ReturnType<typeof createTestApp>>

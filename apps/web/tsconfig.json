@@ -1,0 +1,18 @@
+{
+  "extends": "@snowball/typescript-config/nextjs.json",
+  "compilerOptions": {
+    "paths": {
+      "app/*": ["./src/app/*"],
+      "features/*": ["./src/features/*"],
+      "shared/*": ["./src/shared/*"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": ["node_modules"]
+}

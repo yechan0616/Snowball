@@ -1,0 +1,12 @@
+{
+  "extends": "@snowball/typescript-config/nest.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": ".",
+    "paths": {
+      "domain/*": ["./src/domain/*"],
+      "global/*": ["./src/global/*"]
+    }
+  },
+  "include": ["src", "test", "vitest.config.mts", "drizzle.config.ts"]
+}
