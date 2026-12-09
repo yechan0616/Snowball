@@ -20,16 +20,19 @@ export class TtlCache<K, V> {
     return entry.value
   }
 
-  getStale(key: K, maxAgeMs: number) {
+  getStale(key: K, graceMs: number) {
     const entry = this.entries.get(key)
-    if (!entry || this.ageOf(entry) >= maxAgeMs) return undefined
+    if (!entry || this.ageOf(entry) >= this.ttlMs + graceMs) return undefined
     return entry.value
   }
 
   getOrLoad(key: K, load: () => Promise<V>) {
     const cached = this.get(key)
     if (cached !== undefined) return Promise.resolve(cached)
+    return this.reload(key, load)
+  }
 
+  reload(key: K, load: () => Promise<V>) {
     const running = this.pending.get(key)
     if (running) return running
 
