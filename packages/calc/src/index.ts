@@ -3,6 +3,6 @@ export { compare, isDecimalString, scaleOf, type DecimalString } from './decimal
 export { formatMoney, formatPercent, formatPrice, formatQuantity, formatRate } from './format.js'
 export { evaluate, type Amounts, type Evaluation, type Position } from './profit.js'
 export { LIMITS, SCALE, currencyOf, type Currency, type Market } from './round.js'
-export { summarize, type Totals } from './summary.js'
+export { summarize, type Summary, type Totals } from './summary.js'
 export { requiredPrice } from './target.js'
 export { SLIDER, sliderPrice, sliderRatio, snapToTick, tickSize } from './tick.js'

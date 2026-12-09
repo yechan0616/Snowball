@@ -14,8 +14,11 @@ export type Amounts = {
   profit: DecimalString | null
 }
 
-export type Evaluation = Amounts & {
+export type Evaluation = {
   currency: Currency
+  cost: DecimalString
+  value: DecimalString | null
+  profit: DecimalString | null
   profitRate: DecimalString | null
   krw: Amounts | null
 }

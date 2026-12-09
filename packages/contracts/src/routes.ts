@@ -1,4 +1,4 @@
-import type { Market } from './primitives.js'
+import type { Market } from '@snowball/calc'
 
 const API = '/api/v1'
 
