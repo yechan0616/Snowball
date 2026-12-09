@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { evaluate, type Currency, type Market } from '@snowball/calc'
@@ -24,7 +25,15 @@ import {
   useUrlSync,
   type CalculatorInput,
 } from 'features/calculator'
+import { signInPath, useSession } from 'features/auth'
 import { FxField, useRefreshUsdKrw, useUsdKrw } from 'features/fx'
+import {
+  HoldingAddButton,
+  HoldingDialog,
+  fetchHoldings,
+  holdingMessages,
+  useHoldingForm,
+} from 'features/holding'
 import { InstrumentSearch, QuoteLine, marketMessages, useQuote } from 'features/market'
 import { env } from 'shared/lib/env'
 import { Button } from 'shared/ui/Button/button.index'
@@ -59,9 +68,15 @@ function priceLabelOf(hasQuote: boolean, isCurrentPrice: boolean) {
 type CalculatorScreenProps = {
   initial: CalculatorInput
   initialInstrument: Instrument | null
+  openAdd: boolean
 }
 
-export function CalculatorScreen({ initial, initialInstrument }: CalculatorScreenProps) {
+export function CalculatorScreen({ initial, initialInstrument, openAdd }: CalculatorScreenProps) {
+  const router = useRouter()
+  const session = useSession()
+  const holdingForm = useHoldingForm()
+  const [isAdding, setIsAdding] = useState(openAdd)
+  const [addStatus, setAddStatus] = useState<string | null>(null)
   const [market, setMarket] = useState<Market>(initial.market)
   const [drafts, setDrafts] = useState<Record<Market, Draft>>(() => ({
     US: EMPTY_DRAFT,
@@ -135,6 +150,38 @@ export function CalculatorScreen({ initial, initialInstrument }: CalculatorScree
   const handleInstrumentSelect = (instrument: Instrument | null) => {
     if (instrument) updateDraft({ instrument, price: draft.price || null })
     else updateDraft({ instrument: null, price: price || null })
+  }
+
+  const canAdd = Boolean(draft.instrument && valid.avgPrice && valid.quantity)
+
+  const handleAdd = () => {
+    if (session.status === 'signedOut') {
+      router.push(signInPath(`/?${toCalculatorSearch(urlInput)}&add=1`))
+      return
+    }
+    holdingForm.reset()
+    setAddStatus(null)
+    setIsAdding(true)
+  }
+
+  const closeAdding = (status: string | null) => {
+    holdingForm.reset()
+    setIsAdding(false)
+    setAddStatus(status)
+  }
+
+  const replaceExisting = async () => {
+    const instrument = draft.instrument
+    if (!instrument) return
+    const existing = (await fetchHoldings()).find(
+      (holding) => holding.market === market && holding.symbol === instrument.symbol,
+    )
+    if (!existing) return
+    holdingForm.edit(
+      existing,
+      { avgPrice: valid.avgPrice, quantity: valid.quantity, memo: existing.memo ?? '' },
+      () => closeAdding(holdingMessages.updated),
+    )
   }
 
   const handleCurrencyChange = (next: Currency) => {
@@ -242,13 +289,45 @@ export function CalculatorScreen({ initial, initialInstrument }: CalculatorScree
           hasKrw={Boolean(evaluation?.krw)}
           onCurrencyChange={handleCurrencyChange}
           actions={
-            shareSummary && (
-              <ShareActions
-                url={`${env.siteUrl}/?${toCalculatorSearch({ ...urlInput, currency: displayCurrency })}`}
-                title={calculatorMessages.share.title(urlInput.symbol)}
-                summary={shareSummary}
-              />
-            )
+            <>
+              {shareSummary && (
+                <ShareActions
+                  url={`${env.siteUrl}/?${toCalculatorSearch({ ...urlInput, currency: displayCurrency })}`}
+                  title={calculatorMessages.share.title(urlInput.symbol)}
+                  summary={shareSummary}
+                />
+              )}
+              <HoldingAddButton disabled={!canAdd} status={addStatus} onClick={handleAdd} />
+              {isAdding && session.status === 'signedIn' && draft.instrument && (
+                <HoldingDialog
+                  isOpen
+                  mode='add'
+                  market={market}
+                  initial={{ avgPrice: valid.avgPrice, quantity: valid.quantity, memo: '' }}
+                  errors={holdingForm.errors}
+                  formError={holdingForm.formError}
+                  isSaving={holdingForm.isSaving}
+                  instrumentField={
+                    <p>
+                      {draft.instrument.name} · {draft.instrument.symbol}
+                    </p>
+                  }
+                  extraAction={
+                    holdingForm.isDuplicate && (
+                      <Button variant='ghost' onClick={() => void replaceExisting()}>
+                        {holdingMessages.replaceExisting}
+                      </Button>
+                    )
+                  }
+                  onSubmit={(holdingDraft) =>
+                    holdingForm.add(market, draft.instrument?.symbol ?? null, holdingDraft, () =>
+                      closeAdding(holdingMessages.added),
+                    )
+                  }
+                  onClose={() => closeAdding(null)}
+                />
+              )}
+            </>
           }
         />
       }

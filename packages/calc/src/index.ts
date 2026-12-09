@@ -7,3 +7,4 @@ export { LIMITS, SCALE, currencyOf, type Currency, type Market } from './round.j
 export { summarize, type Summary, type Totals } from './summary.js'
 export { requiredPrice } from './target.js'
 export { SLIDER, sliderPrice, sliderRatio, snapToTick, tickSize } from './tick.js'
+export { trendOf, type Trend } from './trend.js'

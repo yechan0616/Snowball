@@ -21,8 +21,15 @@ export async function generateMetadata({ searchParams }: PageProps<'/'>): Promis
 }
 
 export default async function CalculatorPage({ searchParams }: PageProps<'/'>) {
-  const initial = parseCalculatorParams(await searchParams)
+  const params = await searchParams
+  const initial = parseCalculatorParams(params)
   const instrument = initial.symbol ? await getInstrument(initial.market, initial.symbol) : null
 
-  return <CalculatorScreen initial={initial} initialInstrument={instrument} />
+  return (
+    <CalculatorScreen
+      initial={initial}
+      initialInstrument={instrument}
+      openAdd={params.add === '1'}
+    />
+  )
 }

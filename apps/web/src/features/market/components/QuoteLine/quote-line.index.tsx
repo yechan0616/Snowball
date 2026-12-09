@@ -1,4 +1,4 @@
-import { formatPercent, formatPrice } from '@snowball/calc'
+import { formatPercent, formatPrice, trendOf } from '@snowball/calc'
 import type { Quote } from '@snowball/contracts'
 
 import { marketMessages as m } from 'features/market/lib/messages'
@@ -9,11 +9,6 @@ type QuoteLineProps = {
   quote: Quote | undefined
   isLoading: boolean
   isError: boolean
-}
-
-const trendOf = (rate: string | null) => {
-  if (rate === null || /^0(\.0+)?$/.test(rate)) return 'flat'
-  return rate.startsWith('-') ? 'down' : 'up'
 }
 
 const ARROW = { up: '▲', down: '▼', flat: '' } as const

@@ -5,8 +5,10 @@ import {
   formatPrice,
   formatQuantity,
   formatRate,
+  trendOf,
   type Currency,
   type Market,
+  type Trend,
 } from '@snowball/calc'
 
 export type ShareInput = {
@@ -19,8 +21,6 @@ export type ShareInput = {
   fxRate: string | null
   currency: Currency
 }
-
-export type Trend = 'up' | 'down' | 'flat'
 
 export type ShareSummary = {
   symbol: string | null
@@ -35,11 +35,6 @@ export type ShareSummary = {
   quantity: string
   fxRate: string | null
   isConverted: boolean
-}
-
-const trendOf = (profit: string): Trend => {
-  if (/^-?0(\.0+)?$/.test(profit)) return 'flat'
-  return profit.startsWith('-') ? 'down' : 'up'
 }
 
 export function buildShareSummary(input: ShareInput): ShareSummary | null {

@@ -1,6 +1,6 @@
 'use client'
 
-import { compare, formatMoney, formatPercent, type Currency, type Evaluation } from '@snowball/calc'
+import { formatMoney, formatPercent, trendOf, type Currency, type Evaluation } from '@snowball/calc'
 
 import { calculatorMessages as m } from 'features/calculator/lib/messages'
 import { Tabs } from 'shared/ui/Tabs/tabs.index'
@@ -20,14 +20,6 @@ const CURRENCY_OPTIONS = [
   { value: 'KRW', label: m.currency.KRW },
   { value: 'USD', label: m.currency.USD },
 ] as const
-
-const trendOf = (value: string | null) => {
-  if (value === null) return 'flat'
-  const sign = value.startsWith('-') ? -1 : compare(value, '0')
-  if (sign > 0) return 'up'
-  if (sign < 0) return 'down'
-  return 'flat'
-}
 
 export function ResultPanel({
   evaluation,
