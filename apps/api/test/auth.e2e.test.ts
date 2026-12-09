@@ -1,45 +1,39 @@
+import { randomUUID } from 'node:crypto'
+
+import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { meSchema, nonceSchema, problemDetailsSchema, sessionSchema } from '@snowball/contracts'
+import { problemDetailsSchema, sessionSchema } from '@snowball/contracts'
+
+import { appUser } from 'domain/user/user.schema'
+import { DB, type Database } from 'global/db/db.module'
 
 import { cookieValue, setCookies } from './support/cookies'
 import { createTestApp, type TestApp } from './test-app'
 
 let t: TestApp
+let db: Database
 
 beforeAll(async () => {
   t = await createTestApp()
+  db = t.app.get(DB)
 })
 
 afterAll(async () => {
   await t.app.close()
 })
 
-const MINUTE = 60_000
-const DAY = 24 * 60 * MINUTE
+const DAY = 24 * 60 * 60 * 1000
+const PASSWORD = 'correct horse battery'
 
 const codeOf = (body: unknown) => problemDetailsSchema.parse(body).code
+const newEmail = () => `${randomUUID()}@Example.com`
 
-const issueNonce = async () => {
-  const res = await t.withCsrf(t.http().post('/api/v1/auth/google/nonce')).expect(200)
-  return nonceSchema.parse(res.body).nonce
-}
+const signUp = (body: Record<string, unknown>) =>
+  t.withCsrf(t.http().post('/api/v1/auth/sign-up')).send(body)
 
-const googleSignIn = (credential: string, nonce: string) =>
-  t.withCsrf(t.http().post('/api/v1/auth/google')).send({ credential, nonce })
-
-const signInNewUser = async (sub: string) => {
-  const nonce = await issueNonce()
-  const credential = await t.google.sign({
-    sub,
-    nonce,
-    name: ' Yechan\u0007 ',
-    email: 'a@b.c',
-    emailVerified: true,
-  })
-  const res = await googleSignIn(credential, nonce).expect(200)
-  return { res, token: cookieValue(res, 'snowball_session') }
-}
+const signIn = (email: string, password: string, cookies: string[] = []) =>
+  t.withCsrf(t.http().post('/api/v1/auth/sign-in'), cookies).send({ email, password })
 
 describe('CSRF 쿠키', () => {
   it('GET /auth/csrf가 JS에서 읽을 수 있는 XSRF-TOKEN 쿠키를 준다', async () => {
@@ -51,120 +45,146 @@ describe('CSRF 쿠키', () => {
   })
 })
 
-describe('Google 로그인', () => {
-  it('처음 로그인하면 사용자를 만들고 HttpOnly 세션 쿠키를 준다', async () => {
-    const { res, token } = await signInNewUser('google-first')
+describe('회원가입', () => {
+  it('이메일(소문자로 정리)·비밀번호로 가입하면 201과 HttpOnly 세션 쿠키를 준다', async () => {
+    const email = newEmail()
+
+    const res = await signUp({
+      email: ` ${email} `,
+      password: PASSWORD,
+      name: ' 예찬\u0007 ',
+    }).expect(201)
 
     const session = sessionSchema.parse(res.body)
-    expect(session.isNewUser).toBe(true)
-    expect(session.user).toMatchObject({ name: 'Yechan', email: 'a@b.c' })
+    expect(session.user).toMatchObject({ email: email.toLowerCase(), name: '예찬' })
     expect(session.expiresAt).toBe(new Date(t.clock.now().getTime() + 180 * DAY).toISOString())
-    expect(token).toMatch(/^sb_/)
     const cookie = setCookies(res).find((value) => value.startsWith('snowball_session='))
     expect(cookie).toMatch(/HttpOnly/)
     expect(cookie).toMatch(/SameSite=Lax/)
-    expect(JSON.stringify(res.body)).not.toContain(token ?? 'missing')
     expect(res.headers['cache-control']).toBe('no-store')
+    const token = cookieValue(res, 'snowball_session') ?? ''
+    await t.http().get('/api/v1/me').set('Cookie', `snowball_session=${token}`).expect(200)
   })
 
-  it('같은 sub로 다시 로그인하면 같은 사용자다', async () => {
-    const first = await signInNewUser('google-again')
-    const second = await signInNewUser('google-again')
+  it('비밀번호는 평문이 아니라 scrypt 해시로 저장한다', async () => {
+    const email = newEmail()
+    await signUp({ email, password: PASSWORD }).expect(201)
 
-    expect(second.res.body.isNewUser).toBe(false)
-    expect(second.res.body.user.id).toBe(first.res.body.user.id)
+    const [row] = await db.select().from(appUser).where(eq(appUser.email, email.toLowerCase()))
+
+    expect(row?.passwordHash).toMatch(/^scrypt\$/)
+    expect(row?.passwordHash).not.toContain(PASSWORD)
   })
 
-  it('세션 쿠키로 내 정보를 읽는다', async () => {
-    const { token } = await signInNewUser('google-me')
+  it('이미 가입한 이메일은 대소문자가 달라도 409 AUTH_EMAIL_TAKEN이다', async () => {
+    const email = newEmail()
+    await signUp({ email, password: PASSWORD }).expect(201)
 
+    const res = await signUp({ email: email.toUpperCase(), password: PASSWORD }).expect(409)
+
+    expect(codeOf(res.body)).toBe('AUTH_EMAIL_TAKEN')
+  })
+
+  it('동시에 같은 이메일로 가입해도 계정은 하나다', async () => {
+    const email = newEmail()
+
+    const results = await Promise.all([
+      signUp({ email, password: PASSWORD }),
+      signUp({ email, password: PASSWORD }),
+    ])
+
+    expect(results.map((res) => res.status).sort()).toEqual([201, 409])
+  })
+
+  it('짧은 비밀번호·이메일과 같은 비밀번호·잘못된 이메일은 400이다', async () => {
+    expect(
+      problemDetailsSchema.parse(
+        (await signUp({ email: newEmail(), password: 'short' }).expect(400)).body,
+      ).errors,
+    ).toEqual([{ field: 'password', reason: 'too_small' }])
+    const email = `${randomUUID()}@e.co`
+    const same = await signUp({ email, password: email.toUpperCase() }).expect(400)
+    expect(problemDetailsSchema.parse(same.body).errors).toEqual([
+      { field: 'password', reason: 'same_as_email' },
+    ])
+    await signUp({ email: 'nope', password: PASSWORD }).expect(400)
+  })
+
+  it('CSRF 토큰 없이는 403이다', async () => {
     const res = await t
       .http()
-      .get('/api/v1/me')
-      .set('Cookie', `snowball_session=${token}`)
-      .expect(200)
-
-    expect(meSchema.parse(res.body).name).toBe('Yechan')
-  })
-
-  it('확인되지 않은 이메일은 저장하지 않는다', async () => {
-    const nonce = await issueNonce()
-    const credential = await t.google.sign({
-      sub: 'google-unverified',
-      nonce,
-      email: 'x@y.z',
-      emailVerified: false,
-    })
-
-    const res = await googleSignIn(credential, nonce).expect(200)
-
-    expect(res.body.user.email).toBeNull()
-  })
-
-  it.each([
-    ['aud가 다르면', { audience: 'other-client' }],
-    ['iss가 다르면', { issuer: 'https://evil.example.com' }],
-    ['만료됐으면', { expiresInSeconds: -1 }],
-    ['모르는 kid면', { keyId: 'unknown' }],
-  ])('%s 401 AUTH_GOOGLE_TOKEN_INVALID다', async (_label, options) => {
-    const nonce = await issueNonce()
-    const credential = await t.google.sign({ nonce, ...options })
-
-    const res = await googleSignIn(credential, nonce).expect(401)
-
-    expect(codeOf(res.body)).toBe('AUTH_GOOGLE_TOKEN_INVALID')
-  })
-
-  it('다른 키로 서명했으면 401이다', async () => {
-    const nonce = await issueNonce()
-    const credential = await t.google.sign({ nonce }, true)
-
-    expect(codeOf((await googleSignIn(credential, nonce).expect(401)).body)).toBe(
-      'AUTH_GOOGLE_TOKEN_INVALID',
-    )
-  })
-
-  it('토큰의 nonce가 보낸 nonce와 다르면 401이다', async () => {
-    const nonce = await issueNonce()
-    const credential = await t.google.sign({ nonce: 'other-nonce' })
-
-    expect(codeOf((await googleSignIn(credential, nonce).expect(401)).body)).toBe(
-      'AUTH_GOOGLE_TOKEN_INVALID',
-    )
-  })
-
-  it('쓴 nonce를 다시 쓰면 401 AUTH_NONCE_INVALID다', async () => {
-    const nonce = await issueNonce()
-    const credential = await t.google.sign({ sub: 'google-replay', nonce })
-    await googleSignIn(credential, nonce).expect(200)
-
-    const res = await googleSignIn(credential, nonce).expect(401)
-
-    expect(codeOf(res.body)).toBe('AUTH_NONCE_INVALID')
-  })
-
-  it('발급하지 않았거나 10분이 지난 nonce는 401 AUTH_NONCE_INVALID다', async () => {
-    const forged = await t.google.sign({ nonce: 'never-issued' })
-    expect(codeOf((await googleSignIn(forged, 'never-issued').expect(401)).body)).toBe(
-      'AUTH_NONCE_INVALID',
-    )
-
-    const nonce = await issueNonce()
-    t.clock.advance(10 * MINUTE)
-    const credential = await t.google.sign({ nonce })
-    expect(codeOf((await googleSignIn(credential, nonce).expect(401)).body)).toBe(
-      'AUTH_NONCE_INVALID',
-    )
-  })
-
-  it('CSRF 토큰 없는 로그인 요청은 403이다', async () => {
-    const res = await t
-      .http()
-      .post('/api/v1/auth/google')
-      .send({ credential: 'x', nonce: 'y' })
+      .post('/api/v1/auth/sign-up')
+      .send({ email: newEmail(), password: PASSWORD })
       .expect(403)
 
     expect(codeOf(res.body)).toBe('CSRF_TOKEN_INVALID')
+  })
+})
+
+describe('로그인', () => {
+  it('맞는 이메일·비밀번호면 세션 쿠키를 준다', async () => {
+    const user = await t.asUser()
+
+    const res = await signIn(user.email.toUpperCase(), user.password).expect(200)
+
+    expect(sessionSchema.parse(res.body).user.id).toBe(user.userId)
+    expect(cookieValue(res, 'snowball_session')).toMatch(/^sb_/)
+  })
+
+  it('비밀번호가 틀리거나 없는 이메일이면 같은 401 AUTH_INVALID_CREDENTIALS다', async () => {
+    const user = await t.asUser()
+
+    const wrong = await signIn(user.email, 'wrong password').expect(401)
+    const unknown = await signIn(newEmail(), user.password).expect(401)
+
+    expect(codeOf(wrong.body)).toBe('AUTH_INVALID_CREDENTIALS')
+    expect(unknown.body.detail).toBe(wrong.body.detail)
+    expect(setCookies(wrong).join()).not.toMatch(/snowball_session=sb_/)
+  })
+
+  it('다시 로그인하면 이전 세션은 지워진다', async () => {
+    const user = await t.asUser()
+
+    await signIn(user.email, user.password, [`snowball_session=${user.token}`]).expect(200)
+
+    await user.get('/api/v1/me').expect(401)
+  })
+})
+
+describe('비밀번호 변경', () => {
+  it('지금 비밀번호가 맞으면 바꾸고, 다른 세션은 끊고 이 세션은 남긴다', async () => {
+    const user = await t.asUser()
+    const other = await signIn(user.email, user.password).expect(200)
+    const otherToken = cookieValue(other, 'snowball_session')
+
+    await user
+      .write('patch', '/api/v1/me/password')
+      .send({ currentPassword: user.password, newPassword: 'new horse battery' })
+      .expect(204)
+
+    await user.get('/api/v1/me').expect(200)
+    await t.http().get('/api/v1/me').set('Cookie', `snowball_session=${otherToken}`).expect(401)
+    await signIn(user.email, user.password).expect(401)
+    await signIn(user.email, 'new horse battery').expect(200)
+  })
+
+  it('지금 비밀번호가 틀리면 400 AUTH_CURRENT_PASSWORD_INCORRECT이고 세션은 그대로다', async () => {
+    const user = await t.asUser()
+
+    const res = await user
+      .write('patch', '/api/v1/me/password')
+      .send({ currentPassword: 'wrong password', newPassword: 'new horse battery' })
+      .expect(400)
+
+    expect(codeOf(res.body)).toBe('AUTH_CURRENT_PASSWORD_INCORRECT')
+    await user.get('/api/v1/me').expect(200)
+  })
+
+  it('로그인하지 않으면 401이다', async () => {
+    await t
+      .withCsrf(t.http().patch('/api/v1/me/password'))
+      .send({ currentPassword: 'a', newPassword: 'new horse battery' })
+      .expect(401)
   })
 })
 
@@ -211,32 +231,5 @@ describe('세션', () => {
 
     t.clock.advance(1 * DAY)
     await user.get('/api/v1/me').expect(401)
-  })
-
-  it('다시 로그인하면 이전 세션은 지워진다', async () => {
-    const { token: first } = await signInNewUser('google-rotate')
-    const nonce = await issueNonce()
-    const credential = await t.google.sign({ sub: 'google-rotate', nonce })
-
-    await t
-      .http()
-      .post('/api/v1/auth/google')
-      .set('Cookie', `XSRF-TOKEN=test-csrf-token; snowball_session=${first}`)
-      .set('X-XSRF-TOKEN', 'test-csrf-token')
-      .send({ credential, nonce })
-      .expect(200)
-
-    await t.http().get('/api/v1/me').set('Cookie', `snowball_session=${first}`).expect(401)
-  })
-})
-
-describe('개발 로그인', () => {
-  it('꺼져 있으면 경로가 없다 (404)', async () => {
-    const res = await t
-      .withCsrf(t.http().post('/api/v1/auth/dev'))
-      .send({ key: 'demo' })
-      .expect(404)
-
-    expect(codeOf(res.body)).toBe('RESOURCE_NOT_FOUND')
   })
 })

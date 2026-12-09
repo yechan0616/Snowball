@@ -1,11 +1,23 @@
-import { Controller, Get, Header, HttpCode, Inject, Post, Req, Res } from '@nestjs/common'
+import {
+  Controller,
+  Get,
+  Header,
+  HttpCode,
+  Inject,
+  Post,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common'
+import { ThrottlerGuard } from '@nestjs/throttler'
 import type { Response } from 'express'
 
 import {
-  googleSignInSchema,
-  type GoogleSignIn,
-  type Nonce,
+  signInSchema,
+  signUpSchema,
   type Session,
+  type SignIn,
+  type SignUp,
 } from '@snowball/contracts'
 
 import { APP_CONFIG, type AppConfig } from 'global/config/app-config'
@@ -17,15 +29,13 @@ import { Public } from 'global/security/public.decorator'
 import type { AppRequest } from 'global/security/request'
 import type { AuthenticatedUser } from 'global/security/session-authenticator'
 
-import { NonceService } from './nonce.service'
-import { SessionService } from './session.service'
 import { SessionResponder } from './session-responder'
+import { SessionService } from './session.service'
 import { SignInService } from './sign-in.service'
 
 @Controller('auth')
 export class AuthController {
   constructor(
-    private readonly nonces: NonceService,
     private readonly signIn: SignInService,
     private readonly sessions: SessionService,
     private readonly responder: SessionResponder,
@@ -45,24 +55,29 @@ export class AuthController {
   }
 
   @Public()
-  @Post('google/nonce')
-  @HttpCode(200)
+  @UseGuards(ThrottlerGuard)
+  @Post('sign-up')
+  @HttpCode(201)
   @Header('Cache-Control', 'no-store')
-  nonce(): Promise<Nonce> {
-    return this.nonces.issue()
-  }
-
-  @Public()
-  @Post('google')
-  @HttpCode(200)
-  @Header('Cache-Control', 'no-store')
-  async google(
-    @ZodBody(googleSignInSchema) body: GoogleSignIn,
+  async signUp(
+    @ZodBody(signUpSchema) body: SignUp,
     @Req() request: AppRequest,
     @Res({ passthrough: true }) response: Response,
   ): Promise<Session> {
-    const result = await this.signIn.withGoogle(body.credential, body.nonce)
-    return this.responder.respond(result, request, response)
+    return this.responder.respond(await this.signIn.signUp(body), request, response)
+  }
+
+  @Public()
+  @UseGuards(ThrottlerGuard)
+  @Post('sign-in')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  async signInWithPassword(
+    @ZodBody(signInSchema) body: SignIn,
+    @Req() request: AppRequest,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<Session> {
+    return this.responder.respond(await this.signIn.signIn(body), request, response)
   }
 
   @Post('sign-out')

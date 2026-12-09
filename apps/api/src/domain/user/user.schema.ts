@@ -7,13 +7,13 @@ export const appUser = pgTable(
     id: uuid('id')
       .primaryKey()
       .default(sql`uuidv7()`),
-    googleSub: varchar('google_sub', { length: 255 }).notNull(),
-    email: varchar('email', { length: 320 }),
+    email: varchar('email', { length: 254 }).notNull(),
+    passwordHash: varchar('password_hash', { length: 255 }).notNull(),
     name: varchar('name', { length: 20 }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [unique('app_user_google_sub_key').on(table.googleSub)],
+  (table) => [unique('app_user_email_key').on(table.email)],
 )
 
 export type UserRow = typeof appUser.$inferSelect

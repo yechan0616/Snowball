@@ -50,6 +50,10 @@ export class SessionService implements SessionAuthenticator {
     await this.repository.deleteSession(sessionId)
   }
 
+  async revokeOthers(userId: string, keepSessionId: string, tx?: Executor) {
+    await this.repository.deleteOtherSessions(userId, keepSessionId, tx)
+  }
+
   async deleteExpired() {
     const now = this.clock.now()
     return this.repository.deleteExpired(now, new Date(now.getTime() - SESSION_IDLE_MS))

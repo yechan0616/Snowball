@@ -12,8 +12,8 @@ export class SessionCleanup {
   @Cron('0 0 5 * * *', { name: 'session-cleanup', timeZone: 'Asia/Seoul' })
   async daily() {
     try {
-      const { sessions, nonces } = await this.sessions.deleteExpired()
-      this.logger.log(`Deleted ${sessions} expired sessions and ${nonces} nonces`)
+      const deleted = await this.sessions.deleteExpired()
+      this.logger.log(`Deleted ${deleted} expired sessions`)
     } catch (error) {
       this.logger.error(error instanceof Error ? error.stack : String(error))
     }

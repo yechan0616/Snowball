@@ -34,17 +34,7 @@ export const envSchema = z
     APP_ORIGIN: z.url().default('http://localhost:3000'),
     TRUST_PROXY: trustProxy,
     SESSION_COOKIE_SECURE: boolean.default(false),
-    GOOGLE_ENABLED: boolean.default(true),
-    GOOGLE_CLIENT_IDS: z
-      .string()
-      .default('')
-      .transform((value) =>
-        value
-          .split(',')
-          .map((id) => id.trim())
-          .filter(Boolean),
-      ),
-    DEV_SIGN_IN_ENABLED: boolean.default(false),
+    AUTH_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(10),
     QUOTE_SOURCE: z.enum(['kis', 'fake']).default('fake'),
     INSTRUMENT_SOURCE: z.enum(['kis', 'fake']).default('fake'),
     FX_SOURCE: z.enum(['koreaexim', 'fake']).default('fake'),
@@ -59,9 +49,6 @@ export const envSchema = z
       ctx.addIssue({ code: 'custom', path: [path], message })
     const usesKis = env.QUOTE_SOURCE === 'kis' || env.INSTRUMENT_SOURCE === 'kis'
 
-    if (env.GOOGLE_ENABLED && env.GOOGLE_CLIENT_IDS.length === 0) {
-      fail('GOOGLE_CLIENT_IDS', 'required when GOOGLE_ENABLED=true')
-    }
     if (usesKis && !(env.KIS_APP_KEY && env.KIS_APP_SECRET)) {
       fail('KIS_APP_KEY', 'KIS_APP_KEY and KIS_APP_SECRET are required for kis sources')
     }
@@ -69,7 +56,6 @@ export const envSchema = z
       fail('KOREAEXIM_AUTH_KEY', 'required when FX_SOURCE=koreaexim')
     }
     if (env.NODE_ENV !== 'production') return
-    if (env.DEV_SIGN_IN_ENABLED) fail('DEV_SIGN_IN_ENABLED', 'must be false in production')
     if (!env.SESSION_COOKIE_SECURE) fail('SESSION_COOKIE_SECURE', 'must be true in production')
     for (const key of ['QUOTE_SOURCE', 'INSTRUMENT_SOURCE', 'FX_SOURCE'] as const) {
       if (env[key] === 'fake') fail(key, 'fake sources are not allowed in production')

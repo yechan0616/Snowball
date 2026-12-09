@@ -33,6 +33,11 @@ const HTTP_STATUS_ERRORS: Partial<Record<number, DomainError>> = {
   [HttpStatus.TOO_MANY_REQUESTS]: CommonError.RATE_LIMITED,
 }
 
+const retryAfterOf = (response: Response) => {
+  const value = Number(response.getHeader('Retry-After'))
+  return Number.isInteger(value) && value > 0 ? value : undefined
+}
+
 type Resolved = {
   error: DomainError
   errors?: FieldError[]
@@ -49,7 +54,7 @@ export class ProblemDetailsFilter implements ExceptionFilter {
     const http = host.switchToHttp()
     const request = http.getRequest<Request>()
     const response = http.getResponse<Response>()
-    const { error, errors, retryAfterSeconds } = this.resolve(exception)
+    const { error, errors, retryAfterSeconds } = this.resolve(exception, response)
     const status = ERROR_STATUS[error.code]
 
     const body: ProblemDetails = {
@@ -68,7 +73,7 @@ export class ProblemDetailsFilter implements ExceptionFilter {
     response.status(status).type('application/problem+json').json(body)
   }
 
-  private resolve(exception: unknown): Resolved {
+  private resolve(exception: unknown, response: Response): Resolved {
     if (exception instanceof BusinessException) {
       return { error: exception.error, retryAfterSeconds: exception.extra.retryAfterSeconds }
     }
@@ -77,7 +82,7 @@ export class ProblemDetailsFilter implements ExceptionFilter {
     }
     if (exception instanceof HttpException) {
       const mapped = HTTP_STATUS_ERRORS[exception.getStatus()]
-      if (mapped) return { error: mapped }
+      if (mapped) return { error: mapped, retryAfterSeconds: retryAfterOf(response) }
     }
     this.logger.error(exception instanceof Error ? exception.stack : String(exception))
     return { error: CommonError.INTERNAL_ERROR }

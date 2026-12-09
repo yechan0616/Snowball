@@ -16,12 +16,6 @@ export const toMeResponse = (row: UserRow): Me => ({
   createdAt: row.createdAt.toISOString(),
 })
 
-type GoogleProfile = {
-  sub: string
-  email: string | null
-  name: string | null
-}
-
 @Injectable()
 export class UserService {
   constructor(private readonly repository: UserRepository) {}
@@ -41,19 +35,20 @@ export class UserService {
     if (!deleted) throw new BusinessException(UserError.USER_NOT_FOUND)
   }
 
-  async findOrCreateByGoogle(profile: GoogleProfile, tx: Executor) {
-    const existing = await this.repository.findByGoogleSub(profile.sub, tx)
-    if (existing) return { user: existing, isNew: false }
+  findByEmail(email: string) {
+    return this.repository.findByEmail(email)
+  }
 
-    const created = await this.repository.create(
-      { googleSub: profile.sub, email: profile.email, name: profile.name },
-      tx,
-    )
-    if (created) return { user: created, isNew: true }
+  findById(userId: string) {
+    return this.repository.findById(userId)
+  }
 
-    const raced = await this.repository.findByGoogleSub(profile.sub, tx)
-    if (!raced) throw new Error('User insert conflicted but no user was found')
-    return { user: raced, isNew: false }
+  create(values: { email: string; passwordHash: string; name: string | null }, tx: Executor) {
+    return this.repository.create(values, tx)
+  }
+
+  async updatePasswordHash(userId: string, passwordHash: string, tx?: Executor) {
+    await this.repository.updatePasswordHash(userId, passwordHash, tx)
   }
 
   private async findOrThrow(userId: string) {

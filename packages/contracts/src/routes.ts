@@ -6,12 +6,12 @@ export const routes = {
   health: '/api/health',
   auth: {
     csrf: `${API}/auth/csrf`,
-    googleNonce: `${API}/auth/google/nonce`,
-    google: `${API}/auth/google`,
-    dev: `${API}/auth/dev`,
+    signUp: `${API}/auth/sign-up`,
+    signIn: `${API}/auth/sign-in`,
     signOut: `${API}/auth/sign-out`,
   },
   me: `${API}/me`,
+  mePassword: `${API}/me/password`,
   instruments: {
     search: `${API}/instruments`,
     byKey: (market: Market, symbol: string) => `${API}/instruments/${market}/${symbol}`,

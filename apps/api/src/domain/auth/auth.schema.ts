@@ -26,21 +26,4 @@ export const userSession = pgTable(
   ],
 )
 
-export const signInNonce = pgTable(
-  'sign_in_nonce',
-  {
-    id: uuid('id')
-      .primaryKey()
-      .default(sql`uuidv7()`),
-    nonceHash: bytea('nonce_hash').notNull(),
-    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
-    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-  },
-  (table) => [
-    unique('sign_in_nonce_nonce_hash_key').on(table.nonceHash),
-    index('sign_in_nonce_expires_at_idx').on(table.expiresAt),
-  ],
-)
-
 export type SessionRow = typeof userSession.$inferSelect

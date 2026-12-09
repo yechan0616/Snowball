@@ -4,7 +4,6 @@ import { loadConfig } from './app-config'
 
 const base = {
   DATABASE_URL: 'postgres://snowball:snowball@localhost:5434/snowball',
-  GOOGLE_ENABLED: 'false',
 }
 
 const production = {
@@ -40,14 +39,15 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...production, QUOTE_SOURCE: 'fake' })).toThrow(/QUOTE_SOURCE/)
   })
 
-  it('운영에서 개발 로그인은 기동 실패다', () => {
-    expect(() => loadConfig({ ...production, DEV_SIGN_IN_ENABLED: 'true' })).toThrow(
-      /DEV_SIGN_IN_ENABLED/,
+  it('운영에서는 세션 쿠키 Secure가 필수다', () => {
+    expect(() => loadConfig({ ...production, SESSION_COOKIE_SECURE: 'false' })).toThrow(
+      /SESSION_COOKIE_SECURE/,
     )
   })
 
-  it('Google 로그인을 켜면 클라이언트 ID가 필요하다', () => {
-    expect(() => loadConfig({ ...base, GOOGLE_ENABLED: 'true' })).toThrow(/GOOGLE_CLIENT_IDS/)
+  it('비밀번호 해시 비용은 test에서만 낮춘다', () => {
+    expect(loadConfig(base).auth.passwordCost).toBe('default')
+    expect(loadConfig({ ...base, NODE_ENV: 'test' }).auth.passwordCost).toBe('test')
   })
 
   it('KIS 소스는 키가 필요하다', () => {

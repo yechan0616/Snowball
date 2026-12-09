@@ -18,8 +18,10 @@ export function loadConfig(source: Record<string, string | undefined>) {
     appOrigin: env.APP_ORIGIN,
     trustProxy: env.TRUST_PROXY,
     session: { cookieSecure: env.SESSION_COOKIE_SECURE },
-    google: { enabled: env.GOOGLE_ENABLED, clientIds: env.GOOGLE_CLIENT_IDS },
-    devSignIn: { enabled: env.DEV_SIGN_IN_ENABLED },
+    auth: {
+      rateLimitPerMinute: env.AUTH_RATE_LIMIT_PER_MINUTE,
+      passwordCost: env.NODE_ENV === 'test' ? ('test' as const) : ('default' as const),
+    },
     sources: { quote: env.QUOTE_SOURCE, instrument: env.INSTRUMENT_SOURCE, fx: env.FX_SOURCE },
     kis: { appKey: env.KIS_APP_KEY, appSecret: env.KIS_APP_SECRET },
     koreaExim: { authKey: env.KOREAEXIM_AUTH_KEY },

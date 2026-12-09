@@ -15,9 +15,8 @@ const PUBLIC_ROUTES = [
   'GET instruments',
   'GET instruments/:market/:symbol',
   'GET quotes/:market/:symbol',
-  'POST auth/dev',
-  'POST auth/google',
-  'POST auth/google/nonce',
+  'POST auth/sign-in',
+  'POST auth/sign-up',
   'POST fx/usd-krw/refresh',
 ]
 
