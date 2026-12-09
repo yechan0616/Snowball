@@ -23,7 +23,11 @@ export function loadConfig(source: Record<string, string | undefined>) {
       passwordCost: env.NODE_ENV === 'test' ? ('test' as const) : ('default' as const),
     },
     sources: { quote: env.QUOTE_SOURCE, instrument: env.INSTRUMENT_SOURCE, fx: env.FX_SOURCE },
-    kis: { appKey: env.KIS_APP_KEY, appSecret: env.KIS_APP_SECRET },
+    kis: {
+      appKey: env.KIS_APP_KEY,
+      appSecret: env.KIS_APP_SECRET,
+      requestsPerSecond: env.KIS_RATE_LIMIT_PER_SECOND,
+    },
     koreaExim: { authKey: env.KOREAEXIM_AUTH_KEY },
     cache: { quoteTtlMs: env.QUOTE_TTL, fxTtlMs: env.FX_TTL },
   }

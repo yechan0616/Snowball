@@ -18,7 +18,8 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate --name",
     "db:migrate": "drizzle-kit migrate",
-    "db:seed": "pnpm build && node dist/seed/main.js"
+    "db:seed": "pnpm build && node dist/seed/main.js",
+    "instruments:sync": "pnpm build && node dist/sync-instruments.js"
   },
   "dependencies": {
     "@nestjs/common": "~11.2.12",
@@ -30,6 +31,7 @@
     "@snowball/contracts": "workspace:*",
     "cookie-parser": "1.4.7",
     "drizzle-orm": "0.45.4",
+    "fflate": "0.8.3",
     "pg": "8.23.1",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2",

@@ -1,0 +1,16 @@
+{
+  "rt_cd": "0",
+  "msg_cd": "MCA00000",
+  "msg1": "정상처리 되었습니다.",
+  "output": {
+    "iscd_stat_cls_code": "55",
+    "rprs_mrkt_kor_name": "KOSPI200",
+    "temp_stop_yn": "N",
+    "stck_prpr": "75000",
+    "prdy_vrss": "2500",
+    "prdy_vrss_sign": "2",
+    "prdy_ctrt": "3.45",
+    "stck_sdpr": "72500",
+    "stck_shrn_iscd": "005930"
+  }
+}

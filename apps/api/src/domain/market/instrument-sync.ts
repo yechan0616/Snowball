@@ -10,7 +10,9 @@ export class InstrumentSync implements OnApplicationBootstrap {
   constructor(private readonly sync: InstrumentSyncService) {}
 
   async onApplicationBootstrap() {
-    await this.sync.syncIfEmpty()
+    await this.sync.syncIfEmpty().catch((error: unknown) => {
+      this.logger.error(error instanceof Error ? error.stack : String(error))
+    })
   }
 
   @Cron('0 30 6 * * *', { name: 'instrument-sync', timeZone: 'Asia/Seoul' })
