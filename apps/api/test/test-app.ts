@@ -5,8 +5,7 @@ import { Test } from '@nestjs/testing'
 import request from 'supertest'
 import { inject } from 'vitest'
 
-import { GOOGLE_ID_TOKEN_VERIFIER } from 'domain/auth/client/google-id-token-verifier'
-import { GoogleJwksVerifier } from 'domain/auth/client/google-jwks-verifier'
+import { PASSWORD_COST, hashPassword } from 'domain/auth/password'
 import { SessionService } from 'domain/auth/session.service'
 import { FakeFxSource } from 'domain/fx/client/fake-fx-source'
 import { FX_SOURCE } from 'domain/fx/client/fx-source'
@@ -19,11 +18,11 @@ import { configureApp } from 'global/http/configure-app'
 import { Clock } from 'global/time/clock'
 
 import { AppModule } from '../src/app.module'
-import { TEST_GOOGLE_CLIENT_ID, createGoogleIdentity } from './support/google-identity'
 import { MutableClock } from './support/mutable-clock'
 import { ProbeController } from './support/probe.controller'
 
 export const CSRF_TOKEN = 'test-csrf-token'
+export const TEST_PASSWORD = 'correct horse battery'
 
 type TestAppOptions = {
   env?: Record<string, string>
@@ -33,14 +32,12 @@ export async function createTestApp({ env = {} }: TestAppOptions = {}) {
   const config = loadConfig({
     NODE_ENV: 'test',
     DATABASE_URL: inject('databaseUrl'),
-    GOOGLE_ENABLED: 'true',
-    GOOGLE_CLIENT_IDS: TEST_GOOGLE_CLIENT_ID,
+    AUTH_RATE_LIMIT_PER_MINUTE: '1000',
     ...env,
   })
   const clock = new MutableClock()
   const quotes = new FakeQuoteSource(clock)
   const fx = new FakeFxSource(clock)
-  const google = await createGoogleIdentity(clock)
 
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule],
@@ -54,8 +51,6 @@ export async function createTestApp({ env = {} }: TestAppOptions = {}) {
     .useValue(quotes)
     .overrideProvider(FX_SOURCE)
     .useValue(fx)
-    .overrideProvider(GOOGLE_ID_TOKEN_VERIFIER)
-    .useValue(new GoogleJwksVerifier(google.keys, config.google.clientIds, clock))
     .compile()
 
   const app = moduleRef.createNestApplication<NestExpressApplication>({ logger: false })
@@ -68,18 +63,21 @@ export async function createTestApp({ env = {} }: TestAppOptions = {}) {
       .set('Cookie', [`XSRF-TOKEN=${CSRF_TOKEN}`, ...cookies].join('; '))
       .set('X-XSRF-TOKEN', CSRF_TOKEN)
 
-  const asUser = async (name = 'Tester') => {
+  const asUser = async (name = 'Tester', password = TEST_PASSWORD) => {
     const db = app.get<Database>(DB)
+    const email = `${randomUUID()}@test.snowball`
+    const passwordHash = await hashPassword(password, PASSWORD_COST.test)
     const { user, token } = await db.transaction(async (tx) => {
-      const created = await app
-        .get(UserService)
-        .findOrCreateByGoogle({ sub: `test:${randomUUID()}`, email: null, name }, tx)
-      const session = await app.get(SessionService).create(created.user.id, tx)
-      return { user: created.user, token: session.token }
+      const created = await app.get(UserService).create({ email, passwordHash, name }, tx)
+      if (!created) throw new Error('Test user email collided')
+      const session = await app.get(SessionService).create(created.id, tx)
+      return { user: created, token: session.token }
     })
     const sessionCookie = `snowball_session=${token}`
     return {
       userId: user.id,
+      email,
+      password,
       token,
       get: (path: string) => http().get(path).set('Cookie', sessionCookie),
       write: (method: 'post' | 'patch' | 'put' | 'delete', path: string) =>
@@ -87,7 +85,7 @@ export async function createTestApp({ env = {} }: TestAppOptions = {}) {
     }
   }
 
-  return { app, clock, quotes, fx, google, http, withCsrf, asUser }
+  return { app, clock, quotes, fx, http, withCsrf, asUser }
 }
 
 export type TestApp = Awaited<ReturnType<typeof createTestApp>>

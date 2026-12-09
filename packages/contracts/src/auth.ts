@@ -1,32 +1,47 @@
 import { z } from 'zod'
 
-import { isoDateTimeSchema } from './primitives.js'
-import { meSchema } from './user.js'
+import { isoDateTimeSchema, textSchema } from './primitives.js'
+import { USER_NAME_MAX, meSchema } from './user.js'
 
-const CREDENTIAL_MAX = 4096
-const NONCE_MAX = 128
+export const PASSWORD_RULES = { min: 8, max: 128 } as const
+const EMAIL_MAX = 254
 
-export const nonceSchema = z.object({
-  nonce: z.string(),
-  expiresAt: isoDateTimeSchema,
+export const emailSchema = z.string().trim().toLowerCase().max(EMAIL_MAX).pipe(z.email())
+
+export const passwordSchema = z.string().min(PASSWORD_RULES.min).max(PASSWORD_RULES.max)
+
+export const signUpSchema = z
+  .object({
+    email: emailSchema,
+    password: passwordSchema,
+    name: textSchema(USER_NAME_MAX).nullable().default(null),
+  })
+  .refine((body) => body.password.toLowerCase() !== body.email, {
+    path: ['password'],
+    message: 'same_as_email',
+  })
+
+export const signInSchema = z.object({
+  email: emailSchema,
+  password: z.string().min(1).max(PASSWORD_RULES.max),
 })
 
-export const googleSignInSchema = z.object({
-  credential: z.string().min(1).max(CREDENTIAL_MAX),
-  nonce: z.string().min(1).max(NONCE_MAX),
-})
-
-export const devSignInSchema = z.object({
-  key: z.string().regex(/^[a-z0-9-]{1,40}$/),
-})
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1).max(PASSWORD_RULES.max),
+    newPassword: passwordSchema,
+  })
+  .refine((body) => body.newPassword !== body.currentPassword, {
+    path: ['newPassword'],
+    message: 'same_as_current',
+  })
 
 export const sessionSchema = z.object({
   user: meSchema,
   expiresAt: isoDateTimeSchema,
-  isNewUser: z.boolean(),
 })
 
-export type Nonce = z.infer<typeof nonceSchema>
-export type GoogleSignIn = z.infer<typeof googleSignInSchema>
-export type DevSignIn = z.infer<typeof devSignInSchema>
+export type SignUp = z.infer<typeof signUpSchema>
+export type SignIn = z.infer<typeof signInSchema>
+export type ChangePassword = z.infer<typeof changePasswordSchema>
 export type Session = z.infer<typeof sessionSchema>

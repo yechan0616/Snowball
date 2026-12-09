@@ -7,7 +7,7 @@ export const USER_NAME_MAX = 20
 export const meSchema = z.object({
   id: uuidSchema,
   name: z.string().nullable(),
-  email: z.string().nullable(),
+  email: z.string(),
   createdAt: isoDateTimeSchema,
 })
 
