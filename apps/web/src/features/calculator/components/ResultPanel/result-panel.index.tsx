@@ -13,6 +13,7 @@ type ResultPanelProps = {
   canSwitchCurrency: boolean
   hasKrw: boolean
   onCurrencyChange: (currency: Currency) => void
+  actions?: React.ReactNode
 }
 
 const CURRENCY_OPTIONS = [
@@ -34,6 +35,7 @@ export function ResultPanel({
   canSwitchCurrency,
   hasKrw,
   onCurrencyChange,
+  actions,
 }: ResultPanelProps) {
   const showKrw = canSwitchCurrency && currency === 'KRW' && hasKrw
   const amounts = showKrw ? evaluation?.krw : evaluation
@@ -89,6 +91,7 @@ export function ResultPanel({
 
       {showKrw && hasResult && <S.Note>{m.result.krwNote}</S.Note>}
       {canSwitchCurrency && currency === 'KRW' && !hasKrw && <S.Note>{m.result.needFx}</S.Note>}
+      {hasResult && actions}
     </S.Wrapper>
   )
 }

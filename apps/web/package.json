@@ -26,6 +26,7 @@
     "@snowball/contracts": "workspace:*",
     "@snowball/theme": "workspace:*",
     "@tanstack/react-query": "5.108.4",
+    "html-to-image": "1.11.13",
     "next": "~16.4.6",
     "react": "~19.2.9",
     "react-dom": "~19.2.9",

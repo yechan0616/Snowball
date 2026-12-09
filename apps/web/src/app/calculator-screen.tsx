@@ -10,19 +10,23 @@ import {
   CalculatorLayout,
   PriceSlider,
   ResultPanel,
+  ShareActions,
   TargetField,
+  buildShareSummary,
   calculatorMessages,
   fxRateIssues,
   issueMessage,
   quantityIssues,
   storeCurrency,
   targetValueIssues,
+  toCalculatorSearch,
   useStoredCurrency,
   useUrlSync,
   type CalculatorInput,
 } from 'features/calculator'
 import { FxField, useRefreshUsdKrw, useUsdKrw } from 'features/fx'
 import { InstrumentSearch, QuoteLine, marketMessages, useQuote } from 'features/market'
+import { env } from 'shared/lib/env'
 import { Button } from 'shared/ui/Button/button.index'
 import { Field } from 'shared/ui/Field/field.index'
 
@@ -104,7 +108,7 @@ export function CalculatorScreen({ initial, initialInstrument }: CalculatorScree
   const evaluation = evaluate({ market, ...valid, fxRate: isUs ? fxRate : null })
   const sliderReference = quote.data?.price ?? (valid.avgPrice || null)
 
-  useUrlSync({
+  const urlInput: CalculatorInput = {
     market,
     symbol: draft.instrument?.symbol ?? null,
     avgPrice: draft.avgPrice,
@@ -113,6 +117,16 @@ export function CalculatorScreen({ initial, initialInstrument }: CalculatorScree
     fxRate: draft.fxRate,
     targetValue: draft.targetValue,
     currency: isUs ? (chosenCurrency ?? storedCurrency) : null,
+  }
+  useUrlSync(urlInput)
+
+  const shareSummary = buildShareSummary({
+    market,
+    symbol: draft.instrument?.symbol ?? null,
+    name: draft.instrument?.name ?? null,
+    ...valid,
+    fxRate: isUs ? fxRate : null,
+    currency: displayCurrency,
   })
 
   const updateDraft = (patch: Partial<Draft>) =>
@@ -227,6 +241,15 @@ export function CalculatorScreen({ initial, initialInstrument }: CalculatorScree
           canSwitchCurrency={isUs}
           hasKrw={Boolean(evaluation?.krw)}
           onCurrencyChange={handleCurrencyChange}
+          actions={
+            shareSummary && (
+              <ShareActions
+                url={`${env.siteUrl}/?${toCalculatorSearch({ ...urlInput, currency: displayCurrency })}`}
+                title={calculatorMessages.share.title(urlInput.symbol)}
+                summary={shareSummary}
+              />
+            )
+          }
         />
       }
     />
