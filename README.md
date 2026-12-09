@@ -4,20 +4,7 @@
 
 [apwlq/StockYield](https://github.com/apwlq/StockYield)(HTML 한 장짜리 계산기)와 함께 쓰던 환율 서버 [The-Toast/Exchange_Rate](https://github.com/The-Toast/Exchange_Rate)를 포트폴리오용으로 다시 만들었습니다. 원본의 기능(미국·국내 계산, 희망가 슬라이더, 목표 평가금 → 필요 주가)은 그대로 두고, 웹 페이지를 긁어 오던 방식을 공식 API 구조로 바꾸고 로그인·보유 종목을 더했습니다.
 
-<table>
-  <tr>
-    <td><img src="docs/screenshots/calculator.png" alt="계산기 화면" width="260"></td>
-    <td><img src="docs/screenshots/portfolio.png" alt="보유 종목 화면" width="260"></td>
-    <td><img src="docs/screenshots/portfolio-dark.png" alt="보유 종목 화면 (다크)" width="260"></td>
-  </tr>
-  <tr>
-    <td align="center">계산기</td>
-    <td align="center">보유 종목</td>
-    <td align="center">다크 모드</td>
-  </tr>
-</table>
-
-> 스크린샷의 시세·환율은 예시 데이터입니다. 계산 결과는 입력한 값으로 계산한 것이며 투자 권유가 아닙니다.
+> 계산 결과는 입력한 값으로 계산한 것이며 투자 권유가 아닙니다.
 
 ## 기능
 
