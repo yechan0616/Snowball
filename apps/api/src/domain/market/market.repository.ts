@@ -47,6 +47,17 @@ export class MarketRepository {
     return row ?? null
   }
 
+  async findMany(keys: { market: Market; symbol: string }[]) {
+    if (keys.length === 0) return []
+    const matches = keys.map((key) =>
+      and(eq(instrument.market, key.market), eq(instrument.symbol, key.symbol)),
+    )
+    return this.db
+      .select()
+      .from(instrument)
+      .where(or(...matches))
+  }
+
   async count() {
     const [row] = await this.db.select({ value: count() }).from(instrument)
     return row?.value ?? 0

@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common'
 import { eq, sql } from 'drizzle-orm'
 
 import { DB, type Database, type Executor } from 'global/db/db.module'
+import { isUniqueViolation } from 'global/db/errors'
 
 import { appUser } from './user.schema'
 
@@ -10,15 +11,6 @@ type NewUser = {
   passwordHash: string
   name: string | null
 }
-
-const UNIQUE_VIOLATION = '23505'
-
-const codeOf = (error: unknown): unknown =>
-  typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined
-
-const isUniqueViolation = (error: unknown) =>
-  codeOf(error) === UNIQUE_VIOLATION ||
-  (error instanceof Error && codeOf(error.cause) === UNIQUE_VIOLATION)
 
 @Injectable()
 export class UserRepository {

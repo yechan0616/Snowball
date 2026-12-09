@@ -1,6 +1,6 @@
 export { priceChange, type PriceChange } from './change.js'
 export { toKrw, toUsd } from './convert.js'
-export { compare, isDecimalString, scaleOf, type DecimalString } from './decimal.js'
+export { compare, isDecimalString, scaleOf, trimDecimal, type DecimalString } from './decimal.js'
 export { formatMoney, formatPercent, formatPrice, formatQuantity, formatRate } from './format.js'
 export { evaluate, type Amounts, type Evaluation, type Position } from './profit.js'
 export { LIMITS, SCALE, currencyOf, type Currency, type Market } from './round.js'

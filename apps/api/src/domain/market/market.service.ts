@@ -48,9 +48,17 @@ export class MarketService {
     return toInstrumentResponse(await this.findRow(market, symbol))
   }
 
+  async findInstruments(keys: { market: Market; symbol: string }[]) {
+    const rows = await this.repository.findMany(keys)
+    return rows.map(toInstrumentResponse)
+  }
+
   async getQuote(market: Market, symbol: string): Promise<Quote> {
-    const row = await this.findRow(market, symbol)
-    const key = `${market}:${symbol}`
+    return this.getQuoteFor(toInstrumentResponse(await this.findRow(market, symbol)))
+  }
+
+  async getQuoteFor(row: Instrument): Promise<Quote> {
+    const key = `${row.market}:${row.symbol}`
 
     try {
       const quote = await this.quotes.getOrLoad(key, () => this.quoteSource.getQuote(row))
@@ -69,7 +77,7 @@ export class MarketService {
     return row
   }
 
-  private toQuoteResponse(row: InstrumentRow, quote: SourceQuote, stale: boolean): Quote {
+  private toQuoteResponse(row: Instrument, quote: SourceQuote, stale: boolean): Quote {
     return {
       market: row.market,
       symbol: row.symbol,
