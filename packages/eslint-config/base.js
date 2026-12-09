@@ -21,6 +21,11 @@ export const importOrder = {
   ],
 }
 
+export const importSettings = {
+  // `domain` is also a Node core module name; match app folders before builtins
+  'import/internal-regex': '^(app|features|shared|domain|global)/',
+}
+
 export const sharedRules = {
   eqeqeq: ['error', 'always', { null: 'ignore' }],
   'no-console': ['warn', { allow: ['warn', 'error'] }],
@@ -57,6 +62,7 @@ const config = tseslint.config(
   {
     plugins: { import: importPlugin },
     languageOptions: { globals: { ...globals.node } },
+    settings: importSettings,
     rules: sharedRules,
   },
   declarationOverrides,

@@ -3,6 +3,8 @@ import type { NestExpressApplication } from '@nestjs/platform-express'
 import request from 'supertest'
 import { inject } from 'vitest'
 
+import { FakeQuoteSource } from 'domain/market/client/fake-quote-source'
+import { QUOTE_SOURCE } from 'domain/market/client/quote-source'
 import { APP_CONFIG, loadConfig } from 'global/config/app-config'
 import { configureApp } from 'global/http/configure-app'
 import { Clock } from 'global/time/clock'
@@ -20,6 +22,7 @@ export async function createTestApp() {
     GOOGLE_ENABLED: 'false',
   })
   const clock = new MutableClock()
+  const quotes = new FakeQuoteSource(clock)
 
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule],
@@ -29,6 +32,8 @@ export async function createTestApp() {
     .useValue(config)
     .overrideProvider(Clock)
     .useValue(clock)
+    .overrideProvider(QUOTE_SOURCE)
+    .useValue(quotes)
     .compile()
 
   const app = moduleRef.createNestApplication<NestExpressApplication>({ logger: false })
@@ -39,7 +44,7 @@ export async function createTestApp() {
   const withCsrf = <T extends request.Test>(test: T) =>
     test.set('Cookie', `XSRF-TOKEN=${CSRF_TOKEN}`).set('X-XSRF-TOKEN', CSRF_TOKEN)
 
-  return { app, clock, http, withCsrf }
+  return { app, clock, quotes, http, withCsrf }
 }
 
 export type TestApp = Awaited<ReturnType<typeof createTestApp>>
