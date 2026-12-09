@@ -2,8 +2,10 @@ import { Module } from '@nestjs/common'
 import { APP_FILTER } from '@nestjs/core'
 import { ScheduleModule } from '@nestjs/schedule'
 
+import { AuthModule } from 'domain/auth/auth.module'
 import { FxModule } from 'domain/fx/fx.module'
 import { MarketModule } from 'domain/market/market.module'
+import { UserModule } from 'domain/user/user.module'
 import { ConfigModule } from 'global/config/config.module'
 import { DbModule } from 'global/db/db.module'
 import { ProblemDetailsFilter } from 'global/error/problem-details.filter'
@@ -20,6 +22,8 @@ import { TimeModule } from 'global/time/time.module'
     ScheduleModule.forRoot(),
     MarketModule,
     FxModule,
+    UserModule,
+    AuthModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_FILTER, useClass: ProblemDetailsFilter }],
